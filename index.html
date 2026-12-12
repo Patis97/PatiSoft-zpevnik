@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Patisův zpěvník</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -583,6 +583,38 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
   #printHead{display:block;font:700 18pt Nunito,sans-serif;margin-bottom:8pt}
   #printHead small{display:block;font:400 11pt Inter}
   .dgrid{break-inside:avoid}
+}
+
+/* ===== telefon ===== */
+@media(max-width:760px){
+  :root{--toph:56px;--tabh:64px}
+  body{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
+  .top{padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));min-height:0}
+  .top .brand{font-size:22px}
+  #sideTgl,.now{display:none!important}
+  body.sideOff .app,.app{grid-template-columns:minmax(0,1fr)!important}
+  body.sideOff .side{display:flex!important;visibility:visible!important;opacity:1!important;padding:4px 4px calc(4px + env(safe-area-inset-bottom))!important}
+  /* spodní lišta jako v aplikaci */
+  .side{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;z-index:40;height:auto!important;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;box-shadow:0 -8px 24px -18px #0008}
+  .side::-webkit-scrollbar{display:none}
+  .side button,.side .skinbtn{flex:1 0 64px;flex-direction:column;justify-content:center;gap:2px;min-height:54px!important;padding:4px 2px!important;font-size:11px;border-radius:10px;margin:0!important}
+  .side button svg{width:22px;height:22px}
+  .side .num,.verbtn,.navInd{display:none!important}
+  /* obsah */
+  main,.main{padding:12px!important}
+  .pane{padding:0}
+  .hero{grid-template-columns:minmax(0,1fr);gap:6px;padding:18px}
+  .hero h1{font-size:30px!important}
+  .bigclock{font-size:52px!important}
+  .quick{order:2!important;position:static!important;max-height:none!important;overflow:visible!important}
+  .capo{position:static!important;max-height:none!important}
+  .modal{align-items:flex-end;padding:0}
+  .mbox{width:100%!important;max-height:88vh;border-radius:18px 18px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .countdown{bottom:calc(var(--tabh) + 12px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom))}
+  #focus{padding-bottom:env(safe-area-inset-bottom)}
+  .snav button{flex-direction:column;align-items:flex-start;gap:0;padding:6px 10px}.snav button.nx{align-items:flex-end}.snav button em{display:none}.snav button b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snav button small{order:0!important}
+  .stools,.tools{gap:6px}
 }
 </style>
 </head>
@@ -1345,6 +1377,7 @@ function navMark(){const cur=st.tab==='books'?(allMode?'songs':'books'):st.tab;f
 function navInd(){const nav=$('#nav');let i=nav.querySelector('.navInd');if(!i){i=document.createElement('div');i.className='navInd';nav.prepend(i)}const b=nav.querySelector('button[aria-current=true]');if(!b||!b.offsetHeight){i.style.opacity=0;return}i.style.opacity=1;
   if(matchMedia('(max-width:760px)').matches){i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px';i.style.top=(b.offsetTop+b.offsetHeight-3)+'px'}else{i.style.left=(b.offsetLeft)+'px';i.style.width='4px';i.style.top=b.offsetTop+'px';i.style.height=b.offsetHeight+'px'}}
 addEventListener('resize',()=>navInd());
+let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(song&&!$('#songView').hidden&&matchMedia('(max-width:760px)').matches)update()},150)});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(dirty()){e.stopImmediatePropagation();guard(()=>b.click());return}
   if(b.dataset.t==='songs'){if(st.tab!=='books')setTab('books');activateAll();return}
   if(b.dataset.t==='books'){if(st.tab!=='books')setTab('books');showBooksHome();return}
@@ -1905,6 +1938,10 @@ async function openSong(bid,file){
   if(st.tab!=='books')setTab('books');
   $('#listView').hidden=true;$('#songView').hidden=false;window.scrollTo(0,0);
 }
+// phone: shrink the song text so the longest line fits the screen width (no sideways scrolling)
+function phoneFit(){const o=$('#out');if(!matchMedia('(max-width:760px)').matches||!o.clientWidth)return;
+  const cs=getComputedStyle(o),avail=o.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4,maxL=Math.max(1,...(lastPlain||'').split('\n').map(l=>l.length));
+  o.style.fontSize=Math.max(11,Math.min(st.fs||15,avail/(maxL*0.61)))+'px'}
 function showSong(s){
   ytShow(s.yt);
   loading=true;song=s;editing=false;$('#editBox').hidden=true;$('#editBtn').setAttribute('aria-pressed','false');
@@ -1949,7 +1986,7 @@ function update(){
   const flat=useFlat(k?{r:k.r+showSh,m:k.m}:null);
   const r=render(body,showSh,flat);lastPlain=r.plain;
   $('#out').innerHTML=r.html||'<span class="mut">Prázdná písnička – klikni na Upravit a vlož text s akordy.</span>';
-  $('#out').style.fontSize=(st.fs||15)+'px';
+  $('#out').style.fontSize=(st.fs||15)+'px';phoneFit();requestAnimationFrame(phoneFit);
   $('#sTitle').textContent=(editing?$('#eTitle').value:song.title)||'Bez názvu';
   $('#sArtist').textContent=(editing?$('#eArtist').value:song.artist)||'';
   $('#tVal').textContent=(st.t>0?'+':'')+st.t;$('#cVal').textContent=st.c;
@@ -2790,8 +2827,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.51',APP_DATE='12. 12. 2026';
+const APP_VERSION='1.52',APP_DATE='12. 12. 2026';
 const CHANGES=[
+ ['1.52','12. 12. 2026','Verze pro telefon: spodní lišta s ikonami, menší záhlaví, okna vyjíždějí zespodu, seznam písniček už nic nepřekrývá, text písně se vejde na šířku displeje.'],
  ['1.51','12. 12. 2026','Záloha na GitHubu: Data a záloha → Záloha pro GitHub (zpevnik-online.json); aplikace na mobilu ji sama najde a nabídne načtení.'],
  ['1.50','6. 12. 2026','Akordy: nové záložky Přechody (průchodné akordy a basové běhy mezi akordy, s diagramy, taby a ▶ ukázkou) a Ozdoby akordů (sus2, sus4, add9, maj7…).'],
  ['1.49','6. 12. 2026','Export i u jedné písničky (tlačítko Export vedle Tisk) a přímo z karty zpěvníku – Word, PDF, TXT.'],
