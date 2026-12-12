@@ -307,6 +307,8 @@ body.focusOn .countdown{bottom:auto;top:58px}
 details.more summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:10px}
 .dgrid.big{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;transition:.3s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+.ghsteps{margin:0 0 10px;padding-left:20px;display:grid;gap:4px;font-size:14px}.ghsteps code{font-size:12.5px}
 .ozlist{display:grid;gap:12px}
 .ozrow{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);display:grid;gap:10px}
 .ozhead{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}.ozhead>b{font-size:20px;min-width:110px}
@@ -884,6 +886,14 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
     <ul class="cal" style="font-size:14px"><li><span>Písničky ve Skladbách se složkou</span><b>.txt soubory ve složce</b></li><li><span>Statistiky, nastavení písniček</span><b>v prohlížeči + zpevnik-data.json ve složce</b></li><li><span>Písničky „v tomto prohlížeči“, zpěvníky, poznámky v kalendáři</span><b>v prohlížeči</b></li></ul>
     <div class="row" style="margin-top:14px"><button class="pri" id="bkup">Stáhnout zálohu (JSON)</button><label class="sec">Obnovit ze zálohy<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
     <p class="note" id="dataMsg">Záloha obsahuje vše: písničky z prohlížeče, zpěvníky, statistiky, nastavení i poznámky v kalendáři. Hodí se při přechodu na jiný počítač.</p>
+    <h3 style="margin:18px 0 6px">Záloha na GitHubu (pro mobil)</h3>
+    <ol class="ghsteps">
+      <li>Klikni na <b>Záloha pro GitHub</b> – stáhne se soubor <code>zpevnik-online.json</code>.</li>
+      <li>Zkopíruj ho do složky s aplikací (tam, kde je <code>index.html</code>) a v GitHub Desktop dej <b>Commit</b> a <b>Push</b>.</li>
+      <li>Za 1–2 minuty si ho aplikace na mobilu (i jinde) sama najde a nabídne načtení.</li>
+    </ol>
+    <div class="row"><button class="sec" id="bkupGh">Záloha pro GitHub</button><button class="sec" id="ghCheck">Zkontrolovat zálohu na GitHubu</button></div>
+    <p class="note" style="color:var(--red)">Pozor: repozitář je veřejný – soubor si může přečíst kdokoli s odkazem.</p>
   </div>
 </div>
 <div class="modal" id="calModal" hidden role="dialog" aria-modal="true" aria-labelledby="calH">
@@ -965,6 +975,14 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
   <div class="mbox" style="width:min(600px,100%)">
     <div class="mhead"><h2 id="wikiH">Zajímavost</h2><button class="x" data-close aria-label="Zavřít">✕</button></div>
     <div id="wikiBody"></div>
+  </div>
+</div>
+<div class="modal" id="ghModal" hidden role="dialog" aria-modal="true" aria-labelledby="ghH">
+  <div class="mbox" style="width:min(480px,100%)">
+    <div class="mhead"><h2 id="ghH">Nová záloha na GitHubu</h2><button class="x" data-close aria-label="Zavřít">✕</button></div>
+    <p id="ghInfo"></p>
+    <p class="note">Načtením se písničky, zpěvníky, nastavení a poznámky v tomto zařízení nahradí obsahem zálohy.</p>
+    <div class="row" style="justify-content:flex-end"><button class="sec" id="ghLater">Teď ne</button><button class="pri" id="ghLoad">Načíst zálohu</button></div>
   </div>
 </div>
 <div class="modal" id="trashModal" hidden role="dialog" aria-modal="true" aria-labelledby="trashH">
@@ -2696,20 +2714,31 @@ $('#tap').onclick=()=>{const now=performance.now();if(taps.length&&now-taps[taps
   if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}};
 
 // ---------- backup / restore (JSON) ----------
-$('#bkup').onclick=async()=>{
-  const dm=t=>$('#dataMsg').textContent=t;dm('Připravuji zálohu…');
+async function makeBackup(){
   const out={app:'Patisův zpěvník',version:2,created:new Date().toISOString(),settings:st,stats,songSettings:load('kapo-songs',{}),books:books.map(b=>({...b})),lists,notes,songs:{}};
   let skipped=0;
   for(const b of books){
     try{const m={};for(const n of await listNames(b))m[n]=await readSong(b,n);out.songs[b.id]=m}catch(e){skipped++}
   }
+  return{out,skipped};
+}
+const skipNote=n=>n?` ${n} zpěvníky ve složce nebyly přístupné – jejich písničky v záloze nejsou (soubory ale máš ve složce).`:'';
+$('#bkup').onclick=async()=>{
+  const dm=t=>$('#dataMsg').textContent=t;dm('Připravuji zálohu…');const{out,skipped}=await makeBackup();
   const d=new Date();download(`zpevnik-zaloha-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`,JSON.stringify(out,null,1));
-  dm('Záloha stažena.'+(skipped?` ${skipped} zpěvníky ve složce nebyly přístupné – jejich písničky v záloze nejsou (soubory ale máš ve složce).`:''));
+  dm('Záloha stažena.'+skipNote(skipped));
+};
+$('#bkupGh').onclick=async()=>{
+  const dm=t=>$('#dataMsg').textContent=t;dm('Připravuji zálohu…');const{out,skipped}=await makeBackup();
+  downloadAs('zpevnik-online.json',JSON.stringify(out),'application/json');localStorage.setItem('kapo-online',out.created);
+  dm('Staženo zpevnik-online.json – zkopíruj ho do složky s aplikací a v GitHub Desktop dej Commit a Push.'+skipNote(skipped));
 };
 $('#restore').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;const dm=t=>$('#dataMsg').textContent=t;
-  try{
-    const j=JSON.parse(await f.text());if(!j||j.app!=='Patisův zpěvník'||!Array.isArray(j.books))throw new Error('tohle není záloha zpěvníku');
+  try{dm(await applyBackup(JSON.parse(await f.text())))}catch(err){dm('Obnovení selhalo: '+err.message)}
+});
+async function applyBackup(j){
+    if(!j||j.app!=='Patisův zpěvník'||!Array.isArray(j.books))throw new Error('tohle není záloha zpěvníku');
     for(const b of j.books){
       const have=b.kind==='folder'&&await idbGet('h','book:'+b.id).catch(()=>null);
       if(b.kind==='folder'&&!have){b.kind='local';b.name+=' (ze zálohy)'}
@@ -2721,9 +2750,27 @@ $('#restore').addEventListener('change',async e=>{
     Object.assign(stats,j.stats||{});saveStats();store('kapo-songs',j.songSettings||{});
     const keep={tab:st.tab};Object.assign(st,j.settings||{},keep);save();applyTheme();
     if(!bookById(st.src))st.src=books[0].id;save();
-    dm(`Obnoveno: ${books.reduce((s,b)=>s+(b.songs||[]).length,0)} písniček, ${lists.length} zpěvníků.`);if(lists.length)await activate(lists[0].id);else await activateAll();renderHome();
-  }catch(err){dm('Obnovení selhalo: '+err.message)}
-});
+    if(lists.length)await activate(lists[0].id);else await activateAll();renderHome();
+    const n=books.reduce((s,b)=>s+(b.songs||[]).length,0);return `Obnoveno: ${n} ${plural(n,'písnička','písničky','písniček')}, ${lists.length} ${plural(lists.length,'zpěvník','zpěvníky','zpěvníků')}.`;
+}
+// záloha uložená na GitHubu vedle aplikace (zpevnik-online.json)
+let ghJson=null;
+async function checkOnline(manual){
+  if(!/^https?:/.test(location.protocol)){if(manual)$('#dataMsg').textContent='Funguje jen v aplikaci z webu (GitHub Pages), ne ze souboru.';return}
+  try{const r=await fetch('zpevnik-online.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok){if(manual)$('#dataMsg').textContent='Na GitHubu zatím žádná záloha není (zpevnik-online.json).';return}
+    const j=await r.json();if(!j||j.app!=='Patisův zpěvník'||!j.created)return;
+    if(!manual&&localStorage.getItem('kapo-online')===j.created)return;
+    ghJson=j;const n=Object.values(j.songs||{}).reduce((s,m)=>s+Object.keys(m).length,0);
+    $('#ghInfo').innerHTML=`Záloha z <b>${new Date(j.created).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b> – ${n} ${plural(n,'písnička','písničky','písniček')}, ${(j.lists||[]).length} ${plural((j.lists||[]).length,'zpěvník','zpěvníky','zpěvníků')}.`+(localStorage.getItem('kapo-online')===j.created?'<br>Tuhle zálohu už máš načtenou.':'');
+    $('#dataModal').hidden=true;openModal('ghModal');
+  }catch(e){if(manual)$('#dataMsg').textContent='Zálohu na GitHubu se nepodařilo načíst – jsi online?'}
+}
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),4500)}
+$('#ghCheck').onclick=()=>checkOnline(true);
+$('#ghLoad').onclick=async()=>{const b=$('#ghLoad');b.disabled=true;try{const m=await applyBackup(ghJson);localStorage.setItem('kapo-online',ghJson.created);$('#ghModal').hidden=true;setTab('home');toast(m)}catch(e){$('#ghInfo').textContent='Načtení selhalo: '+e.message}finally{b.disabled=false}};
+$('#ghLater').onclick=()=>{if(ghJson)localStorage.setItem('kapo-online',ghJson.created);$('#ghModal').hidden=true};
+setTimeout(()=>checkOnline(false),2500);
 
 // ---------- install as an app (shortcut on desktop / Start menu) ----------
 if('serviceWorker' in navigator&&/^https:/.test(location.protocol)){
@@ -2743,8 +2790,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.50',APP_DATE='6. 12. 2026';
+const APP_VERSION='1.51',APP_DATE='12. 12. 2026';
 const CHANGES=[
+ ['1.51','12. 12. 2026','Záloha na GitHubu: Data a záloha → Záloha pro GitHub (zpevnik-online.json); aplikace na mobilu ji sama najde a nabídne načtení.'],
  ['1.50','6. 12. 2026','Akordy: nové záložky Přechody (průchodné akordy a basové běhy mezi akordy, s diagramy, taby a ▶ ukázkou) a Ozdoby akordů (sus2, sus4, add9, maj7…).'],
  ['1.49','6. 12. 2026','Export i u jedné písničky (tlačítko Export vedle Tisk) a přímo z karty zpěvníku – Word, PDF, TXT.'],
  ['1.48','6. 12. 2026','Písnička dne vydrží celý den (i po zavření aplikace); tlačítko 📖 Zajímavost – krátký článek z Wikipedie o písničce a interpretovi.'],
