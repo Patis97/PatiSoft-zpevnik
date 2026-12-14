@@ -199,6 +199,7 @@ button.tile:hover::after{opacity:1;transform:translateX(3px);color:var(--red)}
 .swatches button[aria-pressed=true]{border-color:var(--ink)}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:14px}
 .songs{display:grid;gap:18px;margin-top:8px}
+.flash{animation:flash 1.6s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
 .grpA{scroll-margin-top:calc(var(--toph) + 14px)}
 .grpA h3{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .grpA h3 small{color:var(--mut);font:500 13px Nunito,sans-serif}
@@ -1927,8 +1928,9 @@ $('#imp').addEventListener('change',async e=>{
 let song=null,editing=false;
 const songKey=()=>song&&song.file?song.bid+'|'+song.file:'';
 let sig='',loading=false,persistT=0;
+let listY=0;
 async function openSong(bid,file){
-  const b=bookById(bid);if(!b)return;
+  const b=bookById(bid);if(!b)return;if(!$('#listView').hidden)listY=scrollY;
   try{
     const txt=await readSong(b,file);const s=parseBook(txt,file)[0]||{title:file.replace(EXT,''),artist:'',body:''};
     s.file=file;s.bid=bid;showSong(s);
@@ -2022,7 +2024,13 @@ $('#fsUp').onclick=()=>{st.fs=Math.min(32,(st.fs||15)+1.5);update()};
 $('#fsDn').onclick=()=>{st.fs=Math.max(10,(st.fs||15)-1.5);update()};
 $('#hide').onclick=()=>{st.hide=!st.hide;update()};
 $('#print').onclick=()=>{try{window.print()}catch(e){}};
-$('#back').onclick=()=>guard(()=>{stopScroll();if(editing&&!song.file){song=null}$('#songView').hidden=true;$('#listView').hidden=false;renderList();renderQuick()});
+$('#back').onclick=()=>guard(()=>{stopScroll();if(editing&&!song.file){song=null}$('#songView').hidden=true;$('#listView').hidden=false;const k=song&&song.file?song.bid+'|'+song.file:null;renderList();renderQuick();backToSpot(k)});
+// back from a song: return to the same place in the list and briefly highlight the song you were on
+function backToSpot(k){requestAnimationFrame(()=>{window.scrollTo({top:listY,behavior:'instant'});
+  const el=k&&[...$$('#songs button[data-k]')].find(b=>b.dataset.k===k);if(!el)return;
+  const r=el.getBoundingClientRect(),top=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||60)+10,bot=innerHeight-(matchMedia('(max-width:760px)').matches?80:10);
+  if(r.top<top||r.bottom>bot)el.scrollIntoView({block:'center',behavior:'instant'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')})}
 // editing
 let eSnap='';const eNow=()=>[$('#eTitle').value,$('#eArtist').value,$('#eYt').value,$('#eBody').value].join('\u0001');
 const dirty=()=>editing&&eNow()!==eSnap;
@@ -2827,8 +2835,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.52',APP_DATE='12. 12. 2026';
+const APP_VERSION='1.53',APP_DATE='14. 12. 2026';
 const CHANGES=[
+ ['1.53','14. 12. 2026','Zpět na seznam: vrátíš se na místo, kde jsi byl, a písnička, ze které jdeš, krátce zabliká.'],
  ['1.52','12. 12. 2026','Verze pro telefon: spodní lišta s ikonami, menší záhlaví, okna vyjíždějí zespodu, seznam písniček už nic nepřekrývá, text písně se vejde na šířku displeje.'],
  ['1.51','12. 12. 2026','Záloha na GitHubu: Data a záloha → Záloha pro GitHub (zpevnik-online.json); aplikace na mobilu ji sama najde a nabídne načtení.'],
  ['1.50','6. 12. 2026','Akordy: nové záložky Přechody (průchodné akordy a basové běhy mezi akordy, s diagramy, taby a ▶ ukázkou) a Ozdoby akordů (sus2, sus4, add9, maj7…).'],
