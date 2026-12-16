@@ -221,6 +221,7 @@ button.tile:hover::after{opacity:1;transform:translateX(3px);color:var(--red)}
 .arts button[aria-pressed=true] small{color:#ffe5df}
 .afchip{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ink);background:var(--soft);color:var(--ink);font:700 14px Nunito,sans-serif;cursor:pointer}
 .afchip span::before{content:'Interpret: ';font-weight:500;color:var(--mut)}
+#sArtist:not(:empty){cursor:pointer;width:fit-content;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s,color .2s}#sArtist:not(:empty):hover,#sArtist:focus-visible{color:var(--red);text-decoration-color:currentColor}#sArtist:not(:empty)::after{content:' →';font-size:.85em;opacity:.6}
 #bkName.reset{cursor:pointer}#bkName.reset:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .alpha{display:flex;flex-wrap:wrap;gap:4px}
 .alpha button{min-width:32px;height:32px;border:0;border-radius:8px;background:none;font:600 14px Nunito,sans-serif;cursor:pointer;color:var(--mut)}
@@ -747,7 +748,7 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
       <div class="sview">
         <div class="card">
           <div class="shead">
-            <div><h1 id="sTitle"></h1><p id="sArtist"></p><p class="slists np" id="sLists"></p></div>
+            <div><h1 id="sTitle"></h1><p id="sArtist" role="button" tabindex="0" title="Ukázat všechny písničky od tohoto interpreta"></p><p class="slists np" id="sLists"></p></div>
             <div class="tools np">
               <button class="tb" id="fsDn" title="Menší písmo">A−</button><button class="tb" id="fsUp" title="Větší písmo">A+</button>
               <button class="tb" id="hide" aria-pressed="false">Jen text</button>
@@ -1705,7 +1706,11 @@ function renderQuick(){
 $('#topArtists').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;artistFilter=artistFilter===b.dataset.a?'':b.dataset.a;$('#filter').value='';renderList();renderQuick();$('#songs').scrollIntoView({block:'start'})});
 $('#filter').addEventListener('input',()=>{artistFilter='';renderList();renderQuick()});
 function showAll(){artistFilter='';$('#filter').value='';renderList();renderQuick();$('#songs').scrollTop=0;window.scrollTo({top:0,behavior:'smooth'})}
-$('#afChip').onclick=showAll;$('#bkName').onclick=()=>{if($('#bkName').classList.contains('reset'))showAll()};
+$('#afChip').onclick=showAll;
+// click the artist under the song title → list of all songs by that artist
+function showArtist(){const a=song&&(editing?$('#eArtist').value:song.artist);if(!a||editing)return;
+  guard(async()=>{stopScroll();if(!allMode)await activateAll();$('#songView').hidden=true;$('#listView').hidden=false;$('#filter').value='';artistFilter=norm(a);renderList();renderQuick();window.scrollTo({top:0,behavior:'instant'})})}
+$('#sArtist').onclick=showArtist;$('#sArtist').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showArtist()}};$('#bkName').onclick=()=>{if($('#bkName').classList.contains('reset'))showAll()};
 $('#sort').onclick=e=>{const b=e.target.closest('button');if(b){st.sort=b.dataset.v;save();renderList()}};
 $('#songs').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const [bid,...f]=b.dataset.k.split('|');openSong(bid,f.join('|'))});
 // settings: a songbook (name, colour, instrument, delete) or, in Skladby, where songs are stored
@@ -2835,8 +2840,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.53',APP_DATE='14. 12. 2026';
+const APP_VERSION='1.54',APP_DATE='16. 12. 2026';
 const CHANGES=[
+ ['1.54','16. 12. 2026','Klik na interpreta pod názvem písničky ukáže všechny jeho písničky ve Skladbách.'],
  ['1.53','14. 12. 2026','Zpět na seznam: vrátíš se na místo, kde jsi byl, a písnička, ze které jdeš, krátce zabliká.'],
  ['1.52','12. 12. 2026','Verze pro telefon: spodní lišta s ikonami, menší záhlaví, okna vyjíždějí zespodu, seznam písniček už nic nepřekrývá, text písně se vejde na šířku displeje.'],
  ['1.51','12. 12. 2026','Záloha na GitHubu: Data a záloha → Záloha pro GitHub (zpevnik-online.json); aplikace na mobilu ji sama najde a nabídne načtení.'],
