@@ -31,3 +31,15 @@ C           G
 Text písničky s akordy nad řádkem
 ```
 Akordy mohou být i v textu v hranatých závorkách: `[Am]text [F]dál`.
+
+## Nový vzhled (zkušební)
+
+Nové rozhraní ve stylu PatiSoft (React 19, Vite, Tailwind 4, Motion) je ve složce `app/` a sestavuje se do jednoho souboru `novy/index.html`:
+
+```
+cd app
+npm install
+npm run build
+```
+
+Otevře se na adrese https://patis97.github.io/PatiSoft-zpevnik/novy/. Stránky zpěvníku zatím běží z původní verze uvnitř nového rozhraní (stejná data a chování) a postupně se budou převádět.

@@ -551,6 +551,20 @@ h2{font-size:30px;line-height:1.05}
 @media print{body{background:#fff}.card,.tile{box-shadow:none;background:#fff}}
 }
 
+/* ===== Vzhled: Les a Papírový zpěvník (nové) ===== */
+html[data-skin=les]{
+&{color-scheme:dark;--bg:#0e1a14;--card:#15261d;--ink:#e8f1ea;--mut:#9db5a5;--line:#24402f;--soft:#1f3a2a;--red:#8bc34a;--green:#4fbf85}
+body{background:radial-gradient(1100px 520px at 20% -180px,#24503a 0,transparent 70%),radial-gradient(900px 500px at 110% 110%,#2d3f1c 0,transparent 65%),var(--bg)}
+.hero{background:radial-gradient(70% 140% at 30% -30%,#c6e48b 0,#5f9b3a 28%,#1d3a28 70%);background-color:#1d3a28;color:#fff}
+.pri,.side button[aria-current=true] .num{color:#0e1a0a}
+}
+html[data-skin=papir]{
+&{color-scheme:light;--bg:#efe6d2;--card:#fbf6ea;--ink:#2b2217;--mut:#7a6a55;--line:#ddcfb3;--soft:#f1e3c4;--red:#9a3b1f;--green:#3f6b3a}
+body{background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,90,50,.07) 27px 28px),var(--bg)}
+h1,h2,h3,.sheet,.lyrics{font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif}
+.card{box-shadow:0 1px 0 rgba(90,60,20,.08),0 8px 20px rgba(90,60,20,.08)}
+.hero{background:linear-gradient(160deg,#f6e7c3,#e9cf98);color:#2b2217}
+}
 /* ===== Vzhled: Moderní ===== */
 html[data-skin=modern]{
 &{--bg:light-dark(#f2f5f9,#0e1320);--card:light-dark(#ffffff,#172033);--ink:light-dark(#131a2a,#e9eef8);--mut:light-dark(#5b667e,#9ba7c0);--line:light-dark(#e2e8f1,#26314b);--soft:light-dark(#e7efff,#1b2b4f);--red:light-dark(#2563eb,#5b8cff);--green:#16a34a}
@@ -627,6 +641,26 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
   .snav button{flex-direction:column;align-items:flex-start;gap:0;padding:6px 10px}.snav button.nx{align-items:flex-end}.snav button em{display:none}.snav button b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snav button small{order:0!important}
   .stools,.tools{gap:6px}
 }
+/* ===== vnořeno v novém rozhraní PatiSoft (novy/) ===== */
+html.embed .top,html.embed .side{display:none!important}
+html.embed{--toph:0px}
+html.embed .app{grid-template-columns:minmax(0,1fr)!important;min-height:100vh}
+html.embed body{padding-bottom:0!important}
+html.embed main{padding-top:var(--embed-top,16px)!important}
+html.embed .countdown{bottom:18px}
+/* motiv PatiSoft: barvy z nového rozhraní (proměnné --c1…--c5, --a1, --a2 posílá rám) */
+html[data-skin=patisoft]{--c1:96 165 250;--c2:37 99 235;--c3:30 58 138;--c4:14 116 144;--c5:29 78 216;--a1:59 130 246;--a2:29 78 216;
+  --bg:color-mix(in srgb,rgb(var(--c3)) 9%,#01030a);--card:color-mix(in srgb,rgb(var(--c3)) 24%,#070b17);--ink:#e9eefb;--mut:#9aa8c6;--line:rgb(var(--c1) / .18);--soft:rgb(var(--c1) / .14);--red:rgb(var(--c1));--green:#6ee7b7;
+  font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
+html[data-skin=patisoft][data-theme=light]{--bg:color-mix(in srgb,rgb(var(--c1)) 13%,#f5f7fb);--card:rgba(255,255,255,.82);--ink:#0b1426;--mut:#46556f;--line:rgba(11,20,38,.14);--soft:rgb(var(--c1) / .16);--red:rgb(var(--c5));--green:#047857}
+html.embed[data-skin=patisoft] body{background:transparent}
+html[data-skin=patisoft] body,html[data-skin=patisoft] :is(h1,h2,h3,button,input,select,textarea){font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
+html[data-skin=patisoft] .card,html[data-skin=patisoft] .np.card{border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.05);border-radius:18px}
+html[data-skin=patisoft] .hero{background:radial-gradient(90% 160% at 20% -40%,rgb(var(--c1) / .55),transparent 60%),linear-gradient(135deg,rgb(var(--a1)),rgb(var(--c3)));color:#fff;box-shadow:0 14px 44px rgb(var(--c2) / .3)}
+html[data-skin=patisoft] :is(input.in,.edit textarea,.search input,select){background-color:rgb(var(--c1) / .07);color:var(--ink);border-color:var(--line)}
+html[data-skin=patisoft] .seg{background:rgb(var(--c1) / .07)}
+html[data-skin=patisoft] .seg button[aria-pressed=true]{background:linear-gradient(rgb(var(--a1)),rgb(var(--a2)));color:#fff}
+html[data-skin=patisoft] .pri{background:linear-gradient(rgb(var(--a1)),rgb(var(--a2)));color:#fff;border:0;box-shadow:0 6px 16px rgb(var(--c2) / .3)}
 </style>
 </head>
 <body>
@@ -1110,7 +1144,10 @@ const SKINS=[
  {id:'puvodni',name:'Původní',desc:'Čistá bílá s červeným kapodastrem',c:['#f5f3f0','#ffffff','#d23a2a']},
  {id:'modern',name:'Moderní',desc:'Bílá, modrá, velké zaoblené karty',c:['#f2f5f9','#ffffff','#2563eb']},
  {id:'barevny',name:'Barevný',desc:'Každá záložka má svou barvu',c:['#fff8f1','#ffffff','#8b5cf6']},
- {id:'podium',name:'Koncertní pódium',desc:'Noční modrá a zlatá světla',c:['#0f1a33','#17264b','#f5b942']}];
+ {id:'podium',name:'Koncertní pódium',desc:'Noční modrá a zlatá světla',c:['#0f1a33','#17264b','#f5b942']},
+ {id:'les',name:'Les',desc:'Tmavá zeleň, mech a světlo mezi stromy',c:['#0e1a14','#15261d','#8bc34a']},
+ {id:'papir',name:'Papírový zpěvník',desc:'Stará linkovaná stránka a patkové písmo',c:['#efe6d2','#fbf6ea','#9a3b1f']},
+ {id:'patisoft',name:'PatiSoft',desc:'Tmavé sklo a modrá jako PatiSoft English',c:['#01030a','#0d1530','#3b82f6']}];
 st.skin=st.skin||'taborak';
 function applySkin(){document.documentElement.dataset.skin=st.skin;const s=SKINS.find(x=>x.id===st.skin)||SKINS[0];document.querySelector('#skinName').textContent='';
   document.querySelector('#skins').innerHTML=SKINS.map(x=>`<button class="skin" data-s="${x.id}" aria-pressed="${x.id===st.skin}"><span class="pv" style="background:${x.c[0]}"><i style="background:${x.c[2]}"></i><span><b style="background:${x.c[1]};width:80%"></b><b style="background:${x.c[2]};width:45%"></b><b style="background:${x.c[1]};width:65%"></b></span></span><strong>${x.name}</strong><small>${x.desc}</small></button>`).join('')}
@@ -2850,8 +2887,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.61',APP_DATE='20. 12. 2026';
+const APP_VERSION='1.62',APP_DATE='20. 12. 2026';
 const CHANGES=[
+ ['1.62','20. 12. 2026','Nový vzhled PatiSoft na zkoušku: adresa …/PatiSoft-zpevnik/novy/ (levý panel s pilulkou, tmavý i světlý režim, 5 barev, zvuky, Nastavení). Nové vzhledy stránek: PatiSoft, Les a Papírový zpěvník.'],
  ['1.61','20. 12. 2026','PATISOFT 2026 u verze vlevo dole.'],
  ['1.60','20. 12. 2026','Malé logo v záhlaví (bez motta); lišta okna aplikace a telefonu tmavá místo oranžové.'],
  ['1.59','20. 12. 2026','Logo v záhlaví je menší.'],
@@ -2964,6 +3002,29 @@ document.addEventListener('keydown',e=>{
   const t=location.hash==='#prijem'?'books':'home';setTab(t);
   if(t==='books'&&st.cur&&st.curOpen){const [bid,...f]=st.cur.split('|');openSong(bid,f.join('|'))}
 })();
+// ---- běh uvnitř nového rozhraní PatiSoft: přepínání záložek a vzhled řídí rám ----
+const EMBED=window.parent!==window&&new URLSearchParams(location.search).has('embed');
+if(EMBED){
+  document.documentElement.classList.add('embed');
+  const toParent=m=>{try{parent.postMessage(m,location.origin)}catch(e){}};
+  const navOf=()=>st.tab==='books'?(allMode?'songs':'books'):st.tab;
+  let lastView=navOf();const report=()=>{const v=navOf();if(v!==lastView){lastView=v;toParent({zpView:v})}};
+  const _navMark=navMark;navMark=function(){_navMark();report()};
+  new MutationObserver(()=>toParent({zpFocus:!$('#focus').hidden})).observe($('#focus'),{attributes:true,attributeFilter:['hidden']});
+  const onMsg=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
+    if(d.zpGo&&(!lists||!books)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
+    if(d.zpGo){const b=$(`#nav [data-t=${d.zpGo}]`);if(b&&navOf()!==d.zpGo)b.click();else if(b&&d.zpGo!=='home'&&!$('#songView').hidden)b.click()}
+    if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal')openCal();if(d.zpOpen==='ver')openVer();
+    if(d.zpLook){const L=d.zpLook,r=document.documentElement;st.skin=L.skin;st.theme=L.theme;save();applySkin();applyTheme();
+      if(L.color)r.dataset.color=L.color;else delete r.dataset.color;
+      for(const k of['c1','c2','c3','c4','c5','a1','a2'])if(L.vars&&L.vars[k])r.style.setProperty('--'+k,L.vars[k]);else r.style.removeProperty('--'+k)}
+    if(typeof d.zpTop==='number')document.documentElement.style.setProperty('--embed-top',d.zpTop+'px');
+  };
+  addEventListener('message',onMsg);
+  const info=()=>toParent({zpInfo:{ver:APP_VERSION,date:APP_DATE,songs:$('#navSongs').textContent,books:$('#navCount').textContent,nd:$('#topNd').textContent}});
+  setInterval(info,30000);
+  toParent({zpReady:1,view:navOf()});info();
+}
 }
 
 </script>
