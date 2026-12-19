@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PatiSoft – Písničky pro radost</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png"><link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" href="icon-192.png?v=2"><link rel="icon" type="image/svg+xml" href="icon.svg?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#7a4c20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -2842,8 +2842,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.55',APP_DATE='19. 12. 2026';
+const APP_VERSION='1.56',APP_DATE='19. 12. 2026';
 const CHANGES=[
+ ['1.56','19. 12. 2026','Nová ikona se načte i tam, kde prohlížeč držel starou.'],
  ['1.55','19. 12. 2026','Nové logo a ikona PatiSoft – Písničky pro radost.'],
  ['1.54','16. 12. 2026','Klik na interpreta pod názvem písničky ukáže všechny jeho písničky ve Skladbách.'],
  ['1.53','14. 12. 2026','Zpět na seznam: vrátíš se na místo, kde jsi byl, a písnička, ze které jdeš, krátce zabliká.'],
