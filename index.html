@@ -461,6 +461,8 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0
 #focus{position:fixed;inset:0;z-index:50;background:var(--card);display:flex;flex-direction:column}
 .fbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:6px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut);opacity:.35;transition:opacity .2s}
 .fbar:hover,.fbar:focus-within{opacity:1}
+.fclock{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:3;font:800 22px/1.2 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 14px;pointer-events:none;box-shadow:0 6px 16px -10px #0008}
+@media(max-width:760px){.fclock{top:auto;bottom:calc(52px + env(safe-area-inset-bottom));left:auto;right:10px;transform:none;font-size:16px;padding:2px 10px}}
 .fbar b{font:700 16px Nunito,sans-serif;color:var(--ink)}
 .fbtn{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .fbtn button{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:600 13px Nunito,sans-serif;cursor:pointer}
@@ -1065,6 +1067,7 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
   <div class="fnav np"><button id="fPrevS" class="fside"></button><span class="fpos" id="fPos"></span><button id="fNextS" class="fside"></button></div>
   <div class="fbar"><b id="fTitle"></b><span id="fInfo"></span>
     <div class="fbtn"><span class="fmet"><i id="fDot"></i><button id="fMet" title="Metronom">♩ <span id="fBpm">100</span></button></span><span class="fone" id="fOne" hidden><button id="fFsM" title="Menší písmo">A−</button><span id="fFsV" class="fval"></span><button id="fFsP" title="Větší písmo">A+</button><label class="fdl" title="Rychlost posunu – mění se i během hraní">Rychlost <button id="fSpM" title="Pomaleji">−</button><input type="range" id="fSpeed" min="1" max="100" aria-label="Rychlost posunu"><span id="fSpV" class="fval"></span><button id="fSpP" title="Rychleji">+</button></label><label class="fdl" title="Za kolik sekund se posun rozjede">Začít za <select id="fDelay" class="dsel" aria-label="Začít za"></select></label></span><button id="fPlay" hidden title="Auto posun (jen při 1 sloupci) – klik do textu pozastaví">▶ Posun</button><button id="fCols">Sloupce: auto</button><button id="fHide">Jen text</button><button id="fClose">Zavřít ✕</button></div></div>
+  <div class="fclock" id="fClock" aria-label="Čas"></div>
   <div class="fpage" id="fPage"></div>
 </div>
 <script>
@@ -1413,7 +1416,7 @@ function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.get
 function tickClock(){
   const d=new Date();
   $('#topDate').textContent=`${DOW[d.getDay()]} ${d.getDate()}. ${d.getMonth()+1}.`;
-  $('#topClock').textContent=`${two(d.getHours())}:${two(d.getMinutes())}`;
+  $('#topClock').textContent=`${two(d.getHours())}:${two(d.getMinutes())}`;$('#fClock').textContent=$('#topClock').textContent;
   $('#topNd').textContent=(ndOf(d).startsWith('!')?'':'Svátek: ')+ndText(d);
   if(st.tab==='home'){
     $('#bigClock').innerHTML=`${two(d.getHours())}:${two(d.getMinutes())}<small>:${two(d.getSeconds())}</small>`;
@@ -2842,8 +2845,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.56',APP_DATE='19. 12. 2026';
+const APP_VERSION='1.57',APP_DATE='19. 12. 2026';
 const CHANGES=[
+ ['1.57','19. 12. 2026','Hodiny i v režimu soustředění.'],
  ['1.56','19. 12. 2026','Nová ikona se načte i tam, kde prohlížeč držel starou.'],
  ['1.55','19. 12. 2026','Nové logo a ikona PatiSoft – Písničky pro radost.'],
  ['1.54','16. 12. 2026','Klik na interpreta pod názvem písničky ukáže všechny jeho písničky ve Skladbách.'],
