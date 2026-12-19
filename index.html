@@ -36,8 +36,8 @@ body{caret-color:transparent}input,textarea,select,[contenteditable]{caret-color
 .topdots .d{fill:color-mix(in srgb,currentColor 16%,transparent)}.topdots .g{fill:#45B2EC}
 .top>*:not(.topdots){position:relative;z-index:1}
 .brand>svg:not(.plogo){width:30px;height:30px}
-.brand .plogo{height:56px;width:auto;display:block;overflow:visible}
-@media(max-width:760px){.brand .plogo{height:40px}.plogo .lgYr{display:none}}
+.brand .plogo{height:44px;width:auto;display:block;overflow:visible}
+@media(max-width:760px){.brand .plogo{height:34px}.plogo .lgYr{display:none}}
 
 .now{font-size:14px;color:var(--mut);display:flex;gap:6px 14px;flex-wrap:wrap}
 .now b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -2849,8 +2849,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.58',APP_DATE='20. 12. 2026';
+const APP_VERSION='1.59',APP_DATE='20. 12. 2026';
 const CHANGES=[
+ ['1.59','20. 12. 2026','Logo v záhlaví je menší.'],
  ['1.58','20. 12. 2026','Nové logo Patisův zpěvník – Písničky pro radost a nová ikona aplikace (P + ZPĚV).'],
  ['1.57','19. 12. 2026','Hodiny i v režimu soustředění.'],
  ['1.56','19. 12. 2026','Nová ikona se načte i tam, kde prohlížeč držel starou.'],
