@@ -1,6 +1,6 @@
 {
-  "name": "PatiSoft – Písničky pro radost",
-  "short_name": "Písničky",
+  "name": "Patisův zpěvník – Písničky pro radost",
+  "short_name": "Zpěvník",
   "description": "Osobní zpěvník s akordy, transpozicí, kapodastrem, ladičkou a metronomem.",
   "lang": "cs",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "background_color": "#000000",
   "theme_color": "#7a4c20",
   "icons": [
-    {"src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-maskable.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
