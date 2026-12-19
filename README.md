@@ -2,7 +2,7 @@
 
 Osobní zpěvník s akordy pro kytaru a ukulele. Celá aplikace je jeden soubor `index.html`, nepotřebuje server ani instalaci.
 
-**Spustit:** https://patis97.github.io/Patisuv-zpevnik/ (po zapnutí GitHub Pages), nebo otevřít `index.html` v Chrome / Edge.
+**Spustit:** https://patis97.github.io/PatiSoft-zpevnik/ (po zapnutí GitHub Pages), nebo otevřít `index.html` v Chrome / Edge.
 
 ## Co umí
 - **Domů** – hodiny, datum, svátek, počasí, statistiky (nejhranější písničky a interpreti, naposledy hrané, písnička dne).
