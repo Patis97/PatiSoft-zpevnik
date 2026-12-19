@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Patisův zpěvník</title>
+<title>PatiSoft – Písničky pro radost</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png"><link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#7a4c20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,10 @@ body{caret-color:transparent}input,textarea,select,[contenteditable]{caret-color
 /* frame */
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;font:800 22px/1 Nunito,sans-serif;background:none;border:0;cursor:pointer;color:var(--ink);padding:6px 0}
-.brand svg{width:30px;height:30px}
+.brand>svg:not(.plogo){width:30px;height:30px}
+.brand .plogo{height:50px;width:auto;display:block}
+@media(max-width:760px){.brand .plogo{height:36px}}
+
 .now{font-size:14px;color:var(--mut);display:flex;gap:6px 14px;flex-wrap:wrap}
 .now b{color:var(--ink);font-variant-numeric:tabular-nums}
 .now{transition:opacity .4s ease,transform .4s ease,visibility .4s}
@@ -623,9 +626,8 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
 <body>
 <header class="top">
   <div class="row" style="gap:10px;flex-wrap:nowrap"><button class="calbtn" id="sideTgl" title="Skrýt / ukázat levý panel" aria-label="Skrýt levý panel" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="ar" d="M15.5 10l-2 2 2 2"/></svg></button>
-  <button class="brand" id="brand" aria-label="Domů">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c6 0 11 3 11 8 0 7-6 15-11 18C11 26 5 18 5 11c0-5 5-8 11-8z" fill="#e0661b"/><path d="M16 3c6 0 11 3 11 8 0 2-.5 4-1.4 6C23 11 19 8 12 7.5 13 5 14.4 3.2 16 3z" fill="#fff" opacity=".22"/></svg>
-    Patisův zpěvník
+  <button class="brand" id="brand" aria-label="Domů – PatiSoft Písničky pro radost">
+    <svg class="plogo" viewBox="-2 -2 486.6 132" role="img" aria-label="PatiSoft – Písničky pro radost"><path d="M8 100V8H50Q62 8 62 20V46Q62 58 50 58H28" fill="none" stroke="#3b82f6" stroke-width="16"/><path d="M82.51 100V59.65Q82.51 57.01 83.99 54.83Q85.47 52.64 87.92 51.32Q90.14 50.12 92.78 50.01V74.03H128.17V60.07Q128.17 59.72 127.86 59.48Q127.54 59.24 127.16 59.24H96.34V50H127.62Q130.58 50 133.07 51.32Q135.56 52.64 137.03 54.83Q138.51 57.01 138.51 59.65V100H128.17V83.19H92.78V100H82.51ZM170.44 100V59.24H147.58V50H203.58V59.24H180.79V100ZM211.32 100V50H221.51V100ZM242.63 100Q239.68 100 237.23 98.68Q234.78 97.36 233.3 95.17Q231.82 92.99 231.82 90.35V86.53H242.09V89.93Q242.09 90.28 242.36 90.52Q242.63 90.76 243.02 90.76H276.54Q276.93 90.76 277.21 90.52Q277.48 90.28 277.48 89.93V80.42Q277.48 80.07 277.21 79.86Q276.93 79.65 276.54 79.65H242.63Q239.68 79.65 237.23 78.33Q234.78 77.01 233.3 74.83Q231.82 72.64 231.82 69.93V59.65Q231.82 57.01 233.3 54.83Q234.78 52.64 237.23 51.32Q239.68 50 242.63 50H277.01Q279.97 50 282.42 51.32Q284.87 52.64 286.34 54.83Q287.82 57.01 287.82 59.65V63.47H277.48V60.07Q277.48 59.72 277.21 59.48Q276.93 59.24 276.54 59.24H243.02Q242.63 59.24 242.36 59.48Q242.09 59.72 242.09 60.07V69.58Q242.09 69.93 242.36 70.14Q242.63 70.35 243.02 70.35H277.01Q279.97 70.35 282.42 71.67Q284.87 72.99 286.34 75.17Q287.82 77.36 287.82 80.07V90.35Q287.82 92.99 286.34 95.17Q284.87 97.36 282.42 98.68Q279.97 100 277.01 100ZM312.97 90.76H343.79Q344.18 90.76 344.49 90.52Q344.8 90.28 344.8 89.93V60.07Q344.8 59.72 344.49 59.48Q344.18 59.24 343.79 59.24H310.34Q309.96 59.24 309.68 59.48Q309.41 59.72 309.41 60.07V99.99Q306.77 99.88 304.55 98.68Q302.1 97.36 300.62 95.17Q299.14 92.99 299.14 90.35V59.65Q299.14 57.01 300.62 54.83Q302.1 52.64 304.55 51.32Q307 50 309.96 50H344.33Q347.29 50 349.74 51.32Q352.19 52.64 353.67 54.83Q355.14 57.01 355.14 59.65V90.35Q355.14 92.99 353.67 95.17Q352.19 97.36 349.74 98.68Q347.29 100 344.33 100H312.97ZM366.86 100V50H418.42V59.24H377.2V70.35H410.33V79.65H377.2V100ZM446 100V59.24H423.13V50H479.13V59.24H456.34V100Z" fill="currentColor"/><text x="80" y="127" font-size="20" font-family="Nunito,system-ui,sans-serif" font-weight="700" letter-spacing="1" fill="currentColor" opacity=".85">Písničky pro radost</text></svg>
   </button></div>
   <div class="now"><span id="topDate"></span><b id="topClock"></b><span id="topNd"></span><button class="calbtn" id="topCal" title="Kalendář a poznámky" aria-label="Kalendář"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg></button></div>
 </header>
@@ -2840,8 +2842,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.54',APP_DATE='16. 12. 2026';
+const APP_VERSION='1.55',APP_DATE='19. 12. 2026';
 const CHANGES=[
+ ['1.55','19. 12. 2026','Nové logo a ikona PatiSoft – Písničky pro radost.'],
  ['1.54','16. 12. 2026','Klik na interpreta pod názvem písničky ukáže všechny jeho písničky ve Skladbách.'],
  ['1.53','14. 12. 2026','Zpět na seznam: vrátíš se na místo, kde jsi byl, a písnička, ze které jdeš, krátce zabliká.'],
  ['1.52','12. 12. 2026','Verze pro telefon: spodní lišta s ikonami, menší záhlaví, okna vyjíždějí zespodu, seznam písniček už nic nepřekrývá, text písně se vejde na šířku displeje.'],
