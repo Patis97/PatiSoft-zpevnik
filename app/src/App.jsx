@@ -4,6 +4,7 @@ import {motion,AnimatePresence} from 'motion/react';
 import {Ico,EASE} from './ui.jsx';
 import {Logo,LogoDots} from './Logo.jsx';
 import Settings from './Settings.jsx';
+import Guitars from './Guitars.jsx';
 import {attachSounds,play} from './uisound.js';
 
 // Záložky nahoře v záhlaví (jako přehled v CRM): obrazovky zatím běží z původní verze v rámu, Nastavení je nové.
@@ -11,7 +12,7 @@ const TABS=[{label:'Domů',icon:'home',v:'home'},{label:'Skladby',icon:'songs',v
 const SET={label:'Nastavení',icon:'gear',v:'settings'},ALL=[...TABS,SET];
 const SUB={home:'Dnešní písnička, statistiky a poznámky',songs:'Všechny písničky na jednom místě',books:'Tvoje výběry ze Skladeb',chords:'Hmaty, přechody a ozdoby',tuner:'Naladění kytary podle mikrofonu',metro:'Rytmus a tempo',settings:'Vzhled, zvuky a data'};
 const GONE=' pointer-events-none opacity-0';
-const LOOK_KEY='zp-look',readLook=()=>{let L={};try{L=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');}catch{}return {theme:L.theme||'dark',color:L.color||'teal',skin:L.skin||'patisoft'};};
+const LOOK_KEY='zp-look',readLook=()=>{let L={};try{L=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');}catch{}return {theme:L.theme||'dark',color:L.color||'teal',skin:L.skin||'patisoft',guitars:L.guitars||'on'};};
 const useHash=()=>{const [h,setH]=useState(location.hash.slice(1));useEffect(()=>{const f=()=>setH(location.hash.slice(1));addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);return h;};
 
 // Záložky s „pilulkou“: přední hrana vyrazí první a rychleji, zadní ji dotáhne – při přesunu se pilulka natáhne.
@@ -30,26 +31,24 @@ function Tabs({view}){
   </nav>;
 }
 
-// Úzký panel s ikonami vlevo: rychlé akce. Popisek je na vlastní vrstvě, jen se posouvá a prolíná (žádné pruhy).
-function Rail({hide,act,theme,view}){
+// Tlačítko panelu – definované mimo panel, aby se při ukázání popisku neměnilo (jinak by se klik ztratil).
+function RailBtn({icon,label,onClick}){
+  return <button type="button" aria-label={label} onClick={onClick} className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-track hover:text-ink"><Ico n={icon} className="h-[18px] w-[18px]"/></button>;
+}
+// Úzký panel s ikonami vlevo: jen akce, které nejsou jinde (záložky nahoře, nastavení vpravo nahoře).
+// Popisek je na vlastní vrstvě, jen se posouvá a prolíná (žádné pruhy).
+function Rail({hide,act,theme}){
   const [tip,setTip]=useState(null);
-  const show=(el,kb)=>{if(!el||(kb&&!el.matches(':focus-visible'))){setTip(null);return;}const r=el.getBoundingClientRect();setTip({l:el.getAttribute('aria-label'),x:r.right+12,y:r.top+r.height/2});};
-  const B=({icon,label,on,onClick,href})=>{const c=`grid h-10 w-10 place-items-center rounded-full transition-colors ${on?'bg-accent/15 text-accent ring-1 ring-inset ring-accent/40':'text-muted hover:bg-track hover:text-ink'}`;
-    return href?<a href={href} aria-label={label} aria-current={on?'page':undefined} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></a>:<button type="button" aria-label={label} onClick={onClick} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></button>;};
-  return <><aside inert={hide} onMouseOver={e=>show(e.target.closest('a,button'))} onMouseLeave={()=>setTip(null)} onFocus={e=>show(e.target.closest('a,button'),true)} onBlur={()=>setTip(null)} onClick={()=>setTip(null)}
+  const show=(el,kb)=>{if(!el||(kb&&!el.matches(':focus-visible'))){setTip(null);return;}const r=el.getBoundingClientRect(),l=el.getAttribute('aria-label');setTip(t=>t&&t.l===l?t:{l,x:r.right+12,y:r.top+r.height/2});};
+  return <><aside inert={hide} onMouseOver={e=>show(e.target.closest('button'))} onMouseLeave={()=>setTip(null)} onFocus={e=>show(e.target.closest('button'),true)} onBlur={()=>setTip(null)} onClick={()=>setTip(null)}
     className={`glass fixed bottom-3 left-3 top-[var(--rail-top)] z-30 hidden w-[60px] flex-col items-center gap-1.5 rounded-[30px] py-3 transition-opacity duration-300 lg:flex${hide?GONE:''}`}>
-    <B icon="search" label="Hledat písničku" onClick={()=>act({zpSearch:1})}/>
-    <B icon="plus" label="Nová písnička" onClick={()=>act({zpNew:1})}/>
-    <B icon="books" label="Zpěvníky" href="#books" on={view==='books'}/>
-    <B icon="cal" label="Kalendář a poznámky" onClick={()=>act({zpOpen:'cal'})}/>
-    <B icon="tuner" label="Ladička" href="#tuner" on={view==='tuner'}/>
-    <B icon="metro" label="Metronom" href="#metro" on={view==='metro'}/>
-    <span className="my-1 h-px w-6 bg-line"/>
-    <B icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/>
-    <B icon="info" label="Co je nového" onClick={()=>act({zpOpen:'ver'})}/>
+    <RailBtn icon="search" label="Hledat písničku" onClick={()=>act({zpSearch:1})}/>
+    <RailBtn icon="plus" label="Nová písnička" onClick={()=>act({zpNew:1})}/>
+    <RailBtn icon="link" label="Písnička z odkazu" onClick={()=>act({zpLink:1})}/>
     <span className="mt-auto"/>
-    <B icon="gear" label="Nastavení" href="#settings" on={view==='settings'}/>
-    <B icon={theme==='dark'?'sun':'moon'} label={theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>act({theme:1})}/>
+    <RailBtn icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/>
+    <RailBtn icon="info" label="Co je nového" onClick={()=>act({zpOpen:'ver'})}/>
+    <RailBtn icon={theme==='dark'?'sun':'moon'} label={theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>act({theme:1})}/>
   </aside>
   {createPortal(<span role="tooltip" aria-hidden={!(tip&&!hide)} style={{transform:`translate3d(${tip?.x??-999}px,${tip?.y??-999}px,0) translateY(-50%)`,opacity:tip&&!hide?1:0,willChange:'transform,opacity',transition:'opacity .15s'}}
     className="pointer-events-none fixed left-0 top-0 z-50 whitespace-nowrap rounded-lg border border-line bg-sheet px-2.5 py-1.5 text-xs font-medium text-ink shadow-md">{tip?.l||''}</span>,document.body)}</>;
@@ -105,17 +104,17 @@ export default function App(){
 
   const date=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'}),time=now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
   return <div className="relative h-dvh overflow-hidden">
-    <div className="app-glow" aria-hidden="true"/>
+    <div className="app-glow" aria-hidden="true"/>{look.guitars!=="off"&&<Guitars/>}
     <div ref={top} inert={focus} className={`fixed inset-x-0 top-0 z-20 transition-opacity duration-300${focus?GONE:''}`}>
       {/* Záhlaví: logo, záložky s pilulkou, vpravo hodiny a kulatá tlačítka. Je neprůhledné a nic pod ním neroluje, takže nepotřebuje rozmazání. */}
       <header className="relative flex items-center gap-3 border-b border-line bg-head px-4 pb-2 pt-[max(.5rem,env(safe-area-inset-top))] lg:border-0 lg:bg-transparent lg:px-5 lg:pt-3">
         <span className="pointer-events-none absolute inset-y-0 left-0 w-[420px] overflow-hidden" aria-hidden="true"><LogoDots/></span>
-        <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[22px] sm:h-7"/></span></a>
+        <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[26px] sm:h-[34px]"/></span></a>
         <div className="relative flex flex-1 justify-center"><Tabs view={view}/></div>
         <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound="clock" title="Kalendář a poznámky" className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
           <span className="hidden text-right leading-tight xl:block"><span className="block text-[11px] text-muted first-letter:uppercase">{date}</span>{info?.nd&&<span className="block text-[10px] text-dim">{info.nd}</span>}</span>
           <b className="text-lg font-medium tabular-nums">{time}</b><span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-b from-a1 to-a2 on-a"><Ico n="cal" className="h-4 w-4"/></span></button>
-        <span className="relative hidden lg:flex lg:gap-2"><Round icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/><Round icon="gear" label="Nastavení" href="#settings"/></span>
+        <span className="relative hidden lg:flex lg:gap-2"><Round icon="gear" label="Nastavení" href="#settings"/></span>
       </header>
       {/* Řádek s nadpisem stránky a ukazateli (jen na počítači). */}
       <div className="hidden items-center gap-8 pb-1 pl-[84px] pr-6 pt-2 lg:flex">
@@ -129,7 +128,7 @@ export default function App(){
         </div>
       </div>
     </div>
-    <Rail hide={focus} act={act} theme={look.theme} view={view}/>
+    <Rail hide={focus} act={act} theme={look.theme}/>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[84px] lg:right-3'}`}>
       <div className={`h-full overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
@@ -146,7 +145,7 @@ export default function App(){
       <motion.div role="dialog" aria-label="Další záložky" className="w-full rounded-t-3xl border-t border-line bg-sheet p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} transition={{type:'spring',stiffness:320,damping:32}} onClick={e=>e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-track"/><div className="grid grid-cols-3 gap-2">
           {ALL.map(i=><a key={i.v} href={'#'+i.v} onClick={()=>setMore(false)} className={`flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium ${i.v===view?'bg-accent/15 text-ink ring-1 ring-inset ring-accent/50':'bg-field'}`}><Ico n={i.icon} className="h-6 w-6 text-accent"/>{i.label}</a>)}
-          {[['search','Hledat',{zpSearch:1}],['plus','Nová písnička',{zpNew:1}],['data','Data a záloha',{zpOpen:'data'}],['cal','Kalendář',{zpOpen:'cal'}],['info',`Verze ${info?.ver||''}`,{zpOpen:'ver'}],[look.theme==='dark'?'sun':'moon',look.theme==='dark'?'Světlý vzhled':'Tmavý vzhled',{theme:1}]].map(([ic,l,m])=>
+          {[['search','Hledat',{zpSearch:1}],['plus','Nová písnička',{zpNew:1}],['link','Z odkazu',{zpLink:1}],['data','Data a záloha',{zpOpen:'data'}],['cal','Kalendář',{zpOpen:'cal'}],['info',`Verze ${info?.ver||''}`,{zpOpen:'ver'}],[look.theme==='dark'?'sun':'moon',look.theme==='dark'?'Světlý vzhled':'Tmavý vzhled',{theme:1}]].map(([ic,l,m])=>
             <button key={l} onClick={()=>{setMore(false);act(m);}} className="flex flex-col items-center gap-2 rounded-2xl bg-field p-3 text-center text-xs font-medium"><Ico n={ic} className="h-6 w-6 text-accent"/>{l}</button>)}
         </div>
       </motion.div></motion.div>}</AnimatePresence>
