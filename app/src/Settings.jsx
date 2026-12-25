@@ -28,7 +28,7 @@ export default function Settings({look,setLook,send,info}){
   const [uvod,setUvod]=useState(()=>{try{return localStorage.getItem('zp-uvod')==='vyp'?'off':'on';}catch{return 'on';}}),[snd,setSnd]=useState(uiSound.on?'on':'off'),[vol,setVol]=useState(uiSound.volume);
   const btn='flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-track hover:text-ink';
   return <div className="mx-auto max-w-[780px]">
-    <h1 className="text-3xl font-medium tracking-tight lg:hidden">Nastavení</h1><p className="mb-6 mt-2 text-muted lg:hidden">Vzhled, zvuky a data zpěvníku na jednom místě.</p>
+    <h1 className="text-3xl font-medium tracking-tight">Nastavení</h1><p className="mb-6 mt-2 text-muted">Vzhled, zvuky a data zpěvníku na jednom místě.</p>
     <div className="grid gap-4">
       <Card icon={look.theme==='dark'?'moon':'sun'} title="Vzhled" sub="Tmavý nebo světlý režim. Platí pro celou aplikaci na tomto zařízení.">
         <Choice id="set-theme" value={look.theme} onChange={v=>setLook({theme:v})} options={[{v:'dark',label:'Tmavý',icon:'moon'},{v:'light',label:'Světlý',icon:'sun'}]}/></Card>
