@@ -77,7 +77,7 @@ export default function App(){
   const frame=useRef(null),top=useRef(null),ready=useRef(false),childView=useRef(null),lastFrame=useRef('home');
   const [railOff,setRailOffState]=useState(()=>{try{return localStorage.getItem('zp-panel')==='skryty';}catch{return false;}});
   function setRailOff(v){setRailOffState(v);try{localStorage.setItem('zp-panel',v?'skryty':'');}catch{}}
-  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false);
+  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false),[peek,setPeek]=useState(false);
   const send=msg=>{try{frame.current?.contentWindow?.postMessage(msg,location.origin);}catch{}};
   const hash=useHash(),cur=ALL.find(i=>i.v===hash)||ALL[0],view=cur.v,inFrame=view!=='settings';
   if(inFrame)lastFrame.current=view;
@@ -102,6 +102,7 @@ export default function App(){
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
       if(typeof d.zpCal==='boolean'){setCalOpen(d.zpCal);return;}
+      if(d.zpModal===false){setPeek(p=>{if(p)send({zpPeek:false});return false;});return;}
       if(typeof d.zpView==='string'){const v=d.zpView;childView.current=v;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;location.hash=v;}};
     addEventListener('message',f);return()=>removeEventListener('message',f);},[]);
   useEffect(()=>{setMore(false);if(!inFrame)return;// rámeček už ukazuje tuhle záložku (změnu poslal on) → neposílat zpět; porovnává se skutečná záložka, ne jednorázový příznak
@@ -114,7 +115,11 @@ export default function App(){
   // tlačítka, která okno otevírají i zavírají ([data-toggle]), si ho řeší sama – klik vedle okna ho nezavře dřív, než ho tlačítko přepne
   useEffect(()=>{const f=e=>{if(e.target.closest?.('[aria-expanded][title],[data-toggle]'))return;send({zpCloseModals:1});};document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f);},[]);
   // Akce z panelu a záhlaví: okna a hledání patří stránkám v rámu, z Nastavení se nejdřív vrátí na poslední stránku.
-  function act(m){if(m.theme){if(SINGLE.includes(look.skin))return;setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
+  // v Nastavení se okno (Verze, Data, Kalendář) ukáže přímo nad Nastavením – stránka zpěvníku zůstane skrytá a po zavření jsi pořád v Nastavení
+  function act(m){if(m.theme){if(SINGLE.includes(look.skin))return;setLook({theme:look.theme==='dark'?'light':'dark'});return;}
+    if(!inFrame&&m.zpOpen){setPeek(true);send({zpPeek:true});send(m);return;}
+    if(!inFrame)location.hash=lastFrame.current;send(m);}
+  useEffect(()=>{if(inFrame&&peek){setPeek(false);send({zpPeek:false});}},[inFrame]);
 
   const date=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'}),time=now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
   return <div className="relative h-dvh overflow-hidden" style={{'--frame-left':railOff?'12px':'84px'}}>
@@ -146,10 +151,10 @@ export default function App(){
       <span className="absolute left-[3px] top-1/2 grid h-[14px] w-[14px] -translate-y-1/2 place-items-center"><svg viewBox="0 0 24 24" aria-hidden="true" className="h-[13px] w-[13px]"
         style={{transform:`rotate(${railOff?90:-90}deg)`,transition:'transform 380ms cubic-bezier(.45,0,.35,1) 90ms'}}><path fill="currentColor" d="M1 19.5 1 20 6.2 20 6.2 19.8 12.5 9.2 13 9.3 16.7 15.4 16.7 15.8 16.4 16.2 11.2 16.2 10.5 16.5 10 17.3 10 18.8 10.2 19.3 10.7 19.9 10.7 20 21.7 20 21.8 19.8 22.3 19.4 22.8 18.9 22.9 18.9 22.9 17.2 22.7 17.1 14.3 4.1 14.3 3.9 11.1 3.9 10.7 4.7 1.2 19.5Z"/></svg></span></button>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
-    <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3'}`}>
-      <div className={`flex h-full flex-col overflow-hidden ${focus?'':'lg:rounded-[26px] lg:rounded-br-none lg:border lg:border-line'}`}>
+    <main aria-hidden={!inFrame&&!peek} className={`fixed inset-x-0 ${inFrame?'':peek?'z-30':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3'}`}>
+      <div className={`flex h-full flex-col overflow-hidden ${focus||peek?'':'lg:rounded-[26px] lg:rounded-br-none lg:border lg:border-line'}`}>
         {/* název záložky nahoře v rámu */}
-        {!focus&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
+        {!focus&&!peek&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
           className="shrink-0 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}</motion.h1></AnimatePresence>}
         <iframe ref={frame} title="Patisův zpěvník" src="../index.html?embed" allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe min-h-0 flex-1"/></div></main>
     {!inFrame&&<main className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3">
