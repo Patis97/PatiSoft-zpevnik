@@ -3207,8 +3207,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.73',APP_DATE='25. 12. 2026';
+const APP_VERSION='1.74',APP_DATE='26. 12. 2026';
 const CHANGES=[
+ ['1.74','26. 12. 2026','Tlačítko Nahoru po posunutí dolů, pravý panel na konci stránky neposkočí, menší P v panelu a obnovení stránky v novém vzhledu zůstane na záložce bez přeskoku přes Domů.'],
  ['1.73','25. 12. 2026','Opravy po důkladném testu: dvě okna ani souběžné ukládání už nic nepřepíšou, rozepsaná píseň se nezahodí bez dotazu, české Bb a B se zobrazí správně, „Ano“ už není akord, Hm7/5- a C6/9 se transponují, koš vrátí píseň i do zpěvníků, dvojklik nic nesmaže, poškozená záloha nic nezmění, soustředění na telefonu s vlastním pruhem a „…“, plovoucí ▶ u písně na telefonu, interpreti se sjednotí i při ukládání, okna v novém vzhledu drží fokus a gesto Zpět vrátí na seznam, ukazatel běžícího metronomu, lepší kontrast a větší tlačítka na telefonu.'],
  ['1.72','25. 12. 2026','Opravy po testování: koš je vidět a obnovení nic nepřepíše, přepsaná písnička jde do koše, obnova zálohy se nejdřív zeptá a uloží pojistnou zálohu, dvě otevřená okna si nepřepíšou písně, transpozice se neztratí při rychlém přepnutí, dlouhé řádky se na telefonu zalomí i s akordy, režim soustředění na telefonu v jednom čitelném sloupci, displej nezhasíná u otevřené písně, tónina se odhaduje ze všech akordů, neznámé akordy jsou podtržené, lepší ovládání klávesnicí a čtečkou.'],
  ['1.71','25. 12. 2026','Nový vzhled: tenký posuvník v barvě motivu, ostrý pravý dolní roh rámu.'],
@@ -3336,6 +3337,9 @@ document.addEventListener('keydown',e=>{
 });
 
 // ---------- start ----------
+// nový vzhled po obnovení stránky: rovnou záložka z adresy (?view=…), ne nejdřív Domů a pak přeskok
+const VIEW0=(()=>{try{const v=new URLSearchParams(location.search).get('view');return v&&document.querySelector(`#nav [data-t="${CSS.escape(v)}"]`)?v:null}catch(e){return null}})();
+if(VIEW0)for(const s of document.querySelectorAll('[data-sec]'))s.hidden=true;
 let started=false;   // rám nesmí přepnout záložku, dokud start nedoběhne (start by ji přepnul zpět na Domů)
 (async()=>{
   try{await migrate()}catch(e){books=books||[{id:uid(),name:'Můj zpěvník',color:COLORS[0],kind:'local',inst:'g',songs:[],added:{}}]}
@@ -3350,7 +3354,7 @@ let started=false;   // rám nesmí přepnout záložku, dokud start nedoběhne 
   for(const b of books)if(b.name==='Knihovna'){b.name='Skladby';saveBooks()}   // jednotný název všude
   book=srcBook();
   if(st.all||!lists.length)await activateAll();else await activate(st.list&&listById(st.list)?st.list:lists[0].id);
-  const t=location.hash==='#prijem'?'books':'home';setTab(t);
+  const t=location.hash==='#prijem'?'books':'home';if(VIEW0)$(`#nav [data-t="${VIEW0}"]`).click();else setTab(t);
   if(t==='books'&&st.cur&&st.curOpen){const [bid,...f]=st.cur.split('|');openSong(bid,f.join('|'))}
   started=true;
 })().catch(()=>{started=true});
