@@ -145,7 +145,7 @@ export default function App(){
         style={{transform:`rotate(${railOff?90:-90}deg)`,transition:'transform 380ms cubic-bezier(.45,0,.35,1) 90ms'}}><path fill="currentColor" d="M1 19.5 1 20 6.2 20 6.2 19.8 12.5 9.2 13 9.3 16.7 15.4 16.7 15.8 16.4 16.2 11.2 16.2 10.5 16.5 10 17.3 10 18.8 10.2 19.3 10.7 19.9 10.7 20 21.7 20 21.8 19.8 22.3 19.4 22.8 18.9 22.9 18.9 22.9 17.2 22.7 17.1 14.3 4.1 14.3 3.9 11.1 3.9 10.7 4.7 1.2 19.5Z"/></svg></span></button>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3'}`}>
-      <div className={`flex h-full flex-col overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
+      <div className={`flex h-full flex-col overflow-hidden ${focus?'':'lg:rounded-[26px] lg:rounded-br-none lg:border lg:border-line'}`}>
         {/* název záložky nahoře v rámu */}
         {!focus&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
           className="shrink-0 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}</motion.h1></AnimatePresence>}
