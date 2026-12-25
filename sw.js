@@ -1,6 +1,6 @@
 // Patisův zpěvník – the app works offline once opened (songs live in your folder / browser anyway)
-const C='zpevnik-v3';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./novy/'])));self.skipWaiting()});
+const C='zpevnik-v4';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./novy/','./uvod.js?v=1'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);

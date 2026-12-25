@@ -110,7 +110,7 @@ export default function App(){
       {/* Záhlaví: logo, záložky s pilulkou, vpravo hodiny a kulatá tlačítka. Je neprůhledné a nic pod ním neroluje, takže nepotřebuje rozmazání. */}
       <header className="relative flex items-center gap-3 border-b border-line bg-head px-4 pb-2 pt-[max(.5rem,env(safe-area-inset-top))] lg:border-0 lg:bg-transparent lg:px-5 lg:pt-3">
         <span className="pointer-events-none absolute inset-y-0 left-0 w-[420px] overflow-hidden" aria-hidden="true"><LogoDots/></span>
-        <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[22px] sm:h-7"/></span></a>
+        <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[26px] sm:h-[34px]"/></span></a>
         <div className="relative flex flex-1 justify-center"><Tabs view={view}/></div>
         <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound="clock" title="Kalendář a poznámky" className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
           <span className="hidden text-right leading-tight xl:block"><span className="block text-[11px] text-muted first-letter:uppercase">{date}</span>{info?.nd&&<span className="block text-[10px] text-dim">{info.nd}</span>}</span>
