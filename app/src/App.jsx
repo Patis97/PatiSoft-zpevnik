@@ -11,7 +11,6 @@ import {attachSounds,play} from './uisound.js';
 // Záložky nahoře v záhlaví (jako přehled v CRM): obrazovky zatím běží z původní verze v rámu, Nastavení je nové.
 const TABS=[{label:'Domů',icon:'home',v:'home'},{label:'Skladby',icon:'songs',v:'songs'},{label:'Zpěvníky',icon:'books',v:'books'},{label:'Akordy',icon:'chords',v:'chords'},{label:'Ladička',icon:'tuner',v:'tuner'},{label:'Metronom',icon:'metro',v:'metro'}];
 const SET={label:'Nastavení',icon:'gear',v:'settings'},ALL=[...TABS,SET];
-const SUB={home:'Dnešní písnička, statistiky a poznámky',songs:'Všechny písničky na jednom místě',books:'Tvoje výběry ze Skladeb',chords:'Hmaty, přechody a ozdoby',tuner:'Naladění kytary podle mikrofonu',metro:'Rytmus a tempo',settings:'Vzhled, zvuky a data'};
 const GONE=' pointer-events-none opacity-0';
 const LOOK_KEY='zp-look',readLook=()=>{let L={};try{L=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');}catch{}return {theme:L.theme||'dark',color:L.color||'teal',skin:L.skin||'patisoft',guitars:L.guitars||'on'};};
 const useHash=()=>{const [h,setH]=useState(location.hash.slice(1));useEffect(()=>{const f=()=>setH(location.hash.slice(1));addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);return h;};
@@ -62,11 +61,6 @@ function Rail({hide,act,theme,ver}){
 // Kulaté tlačítko v záhlaví vpravo.
 const Round=({icon,label,onClick,href})=>{const c='grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-field text-muted transition-colors hover:bg-track hover:text-ink';
   return href?<a href={href} aria-label={label} title={label} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></a>:<button type="button" aria-label={label} title={label} onClick={onClick} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></button>;};
-
-// Ukazatel v řádku s nadpisem: kulatá ikona, velké číslo, popisek pod ním.
-const Stat=({icon,value,label,badge})=><div className="flex shrink-0 items-center gap-3">
-  <span className="grid h-10 w-10 place-items-center rounded-full border border-line bg-field text-accent"><Ico n={icon} className="h-[18px] w-[18px]"/></span>
-  <span className="leading-tight"><span className="flex items-center gap-2"><b className="text-[17px] font-medium tabular-nums">{value}</b>{badge&&<span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">{badge}</span>}</span><span className="block text-[11px] text-dim">{label}</span></span></div>;
 
 function useNow(){const [now,setNow]=useState(new Date());useEffect(()=>{const i=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(i);},[]);return now;}
 
@@ -121,17 +115,6 @@ export default function App(){
           <b className="text-lg font-medium tabular-nums">{time}</b><span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-b from-a1 to-a2 on-a"><Ico n="cal" className="h-4 w-4"/></span></button>
         <span className="relative hidden lg:flex lg:gap-2"><Round icon="gear" label="Nastavení" href="#settings"/></span>
       </header>
-      {/* Řádek s nadpisem stránky a ukazateli (jen na počítači). */}
-      <div className={`hidden items-center gap-8 pb-1 pl-[84px] pr-6 pt-2 ${view==='home'?'':'lg:flex'}`}>
-        <AnimatePresence mode="wait" initial={false}><motion.div key={view} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.25,ease:EASE}} className="w-[226px] shrink-0">
-          <h1 className="text-[28px] font-medium leading-[1.1] tracking-tight">{cur.label}</h1><p className="mt-1 truncate text-xs text-dim">{SUB[view]}</p></motion.div></AnimatePresence>
-        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-8 overflow-x-auto">
-          <Stat icon="songs" value={info?.songs||'–'} label="písniček ve Skladbách"/>
-          <Stat icon="books" value={info?.books||'–'} label="zpěvníků"/>
-          {info?.nd&&<Stat icon="star" value={info.nd.replace(/^Svátek:\s*/,'')} label="dnes"/>}
-          <Stat icon="info" value={info?.ver||'–'} label="verze zpěvníku" badge="PatiSoft 2026"/>
-        </div>
-      </div>
     </div>
     <Rail hide={focus} act={act} theme={look.theme} ver={info?.ver}/>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
