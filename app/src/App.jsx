@@ -102,7 +102,10 @@ export default function App(){
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
       if(typeof d.zpCal==='boolean'){setCalOpen(d.zpCal);return;}
-      if(d.zpModal===false){setPeek(p=>{if(p)send({zpPeek:false});return false;});return;}
+      // okno nad Nastavením: rám se ukáže až ve chvíli, kdy v něm okno opravdu je (jinak problikne stránka zpěvníku),
+      // a po zavření se nejdřív schová rám a teprve potom rám vrátí stránku
+      if(d.zpModal===true){if(location.hash==='#settings')setPeek(true);return;}
+      if(d.zpModal===false){setPeek(false);setTimeout(()=>send({zpPeek:false}),120);return;}
       if(typeof d.zpView==='string'){const v=d.zpView;childView.current=v;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;location.hash=v;}};
     addEventListener('message',f);return()=>removeEventListener('message',f);},[]);
   useEffect(()=>{setMore(false);if(!inFrame)return;// rámeček už ukazuje tuhle záložku (změnu poslal on) → neposílat zpět; porovnává se skutečná záložka, ne jednorázový příznak
@@ -117,7 +120,7 @@ export default function App(){
   // Akce z panelu a záhlaví: okna a hledání patří stránkám v rámu, z Nastavení se nejdřív vrátí na poslední stránku.
   // v Nastavení se okno (Verze, Data, Kalendář) ukáže přímo nad Nastavením – stránka zpěvníku zůstane skrytá a po zavření jsi pořád v Nastavení
   function act(m){if(m.theme){if(SINGLE.includes(look.skin))return;setLook({theme:look.theme==='dark'?'light':'dark'});return;}
-    if(!inFrame&&m.zpOpen){setPeek(true);send({zpPeek:true});send(m);return;}
+    if(!inFrame&&m.zpOpen){send({...m,peek:1});return;}
     if(!inFrame)location.hash=lastFrame.current;send(m);}
   useEffect(()=>{if(inFrame&&peek){setPeek(false);send({zpPeek:false});}},[inFrame]);
 

@@ -3238,6 +3238,7 @@ if(EMBED){
     if((d.zpGo||d.zpSearch||d.zpNew||d.zpLink)&&(!lists||!books||!started)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
     if(d.zpGo){const b=$(`#nav [data-t=${d.zpGo}]`);if(b&&navOf()!==d.zpGo)b.click();else if(b&&d.zpGo!=='home'&&!$('#songView').hidden)b.click()}
     // druhý klik na stejné tlačítko okno zavře (dřív se otevřelo znovu)
+    if(d.zpOpen&&d.peek)document.documentElement.classList.add('peek');   // z Nastavení: ukázat jen okno, ne stránku
     if(d.zpOpen){const id={data:'dataModal',skin:'skinModal',cal:'calModal',ver:'verModal'}[d.zpOpen],m=id&&$('#'+id);
       if(m&&!m.hidden)closeModal(m);
       else{document.querySelectorAll('.modal:not([hidden])').forEach(x=>{if(x.id!=='ghModal'&&x.id!=='unsavedModal')closeModal(x)});
