@@ -32,7 +32,7 @@ aside.glass{background-color:var(--bg)}
 .orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;opacity:var(--orb-o);will-change:transform;transform:translateZ(0)}
 button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :is(button,a,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-aside :is(a,button):focus-visible{outline:none}
+aside :is(a,button):focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent) inset}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Levý panel se dá posouvat, ale posuvník se nezobrazuje. */

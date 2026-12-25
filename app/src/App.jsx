@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom';
 import {motion,AnimatePresence} from 'motion/react';
 import {Ico,EASE} from './ui.jsx';
 import {Logo,LogoDots} from './Logo.jsx';
-import Settings from './Settings.jsx';
+import Settings,{SINGLE} from './Settings.jsx';
 import Guitars from './Guitars.jsx';
 import pSvg from './p.svg?raw';
 import {attachSounds,play} from './uisound.js';
@@ -45,7 +45,7 @@ function ThemeIco({theme}){
 }
 // Úzký panel s ikonami vlevo: jen akce, které nejsou jinde (záložky nahoře, nastavení vpravo nahoře).
 // Popisek je na vlastní vrstvě, jen se posouvá a prolíná (žádné pruhy).
-function Rail({hide,off,act,theme,ver}){
+function Rail({hide,off,act,theme,ver,single}){
   const [tip,setTip]=useState(null);
   const show=(el,kb)=>{if(!el||(kb&&!el.matches(':focus-visible'))){setTip(null);return;}const r=el.getBoundingClientRect(),l=el.getAttribute('aria-label');setTip(t=>t&&t.l===l?t:{l,x:r.right+12,y:r.top+r.height/2});};
   return <><aside onMouseOver={e=>show(e.target.closest('button'))} onMouseLeave={()=>setTip(null)} onFocus={e=>show(e.target.closest('button'),true)} onBlur={()=>setTip(null)} onClick={()=>setTip(null)}
@@ -55,7 +55,7 @@ function Rail({hide,off,act,theme,ver}){
     <RailBtn icon="link" label="Písnička z odkazu" onClick={()=>act({zpLink:1})}/>
     <span className="mt-auto"/>
     <RailBtn icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/>
-    <RailBtn label={theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>act({theme:1})}><ThemeIco theme={theme}/></RailBtn>
+    <RailBtn label={single?'Tento vzhled stránek má jen jednu podobu':theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>single?play('press'):act({theme:1})}><span className={single?'opacity-40':''}><ThemeIco theme={theme}/></span></RailBtn>
     {/* lesklé P z loga a verze – klik ukáže, co je nového */}
     <button type="button" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex w-[48px] flex-col items-center justify-center gap-1.5 rounded-2xl pb-1.5 pt-2 text-center transition-colors hover:bg-track">
       <span className="block h-8 w-8 translate-x-[3px]" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
@@ -74,7 +74,7 @@ function useNow(){const [now,setNow]=useState(new Date());useEffect(()=>{const i
 
 export default function App(){
   const [look,setLookState]=useState(readLook);
-  const frame=useRef(null),top=useRef(null),ready=useRef(false),fromChild=useRef(false),lastFrame=useRef('home');
+  const frame=useRef(null),top=useRef(null),ready=useRef(false),childView=useRef(null),lastFrame=useRef('home');
   const [railOff,setRailOffState]=useState(()=>{try{return localStorage.getItem('zp-panel')==='skryty';}catch{return false;}});
   function setRailOff(v){setRailOffState(v);try{localStorage.setItem('zp-panel',v?'skryty':'');}catch{}}
   const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false);
@@ -98,13 +98,14 @@ export default function App(){
 
   // Zprávy z rámu: přepnutí záložky, režim soustředění, počty písní a verze.
   useEffect(()=>{const f=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
-      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){fromChild.current=true;location.replace('#'+d.view);}try{attachSounds(frame.current.contentDocument);}catch{}return;}
+      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){childView.current=d.view;location.replace('#'+d.view);}else childView.current=d.view||'home';try{attachSounds(frame.current.contentDocument);}catch{}return;}
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
       if(typeof d.zpCal==='boolean'){setCalOpen(d.zpCal);return;}
-      if(typeof d.zpView==='string'){const v=d.zpView;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;fromChild.current=true;location.hash=v;}};
+      if(typeof d.zpView==='string'){const v=d.zpView;childView.current=v;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;location.hash=v;}};
     addEventListener('message',f);return()=>removeEventListener('message',f);},[]);
-  useEffect(()=>{setMore(false);if(!inFrame)return;if(fromChild.current){fromChild.current=false;return;}if(ready.current)send({zpGo:view});try{frame.current?.contentWindow?.focus();}catch{}},[view]);
+  useEffect(()=>{setMore(false);if(!inFrame)return;// rámeček už ukazuje tuhle záložku (změnu poslal on) → neposílat zpět; porovnává se skutečná záložka, ne jednorázový příznak
+    if(childView.current===view)return;if(ready.current){childView.current=view;send({zpGo:view});}try{frame.current?.contentWindow?.focus();}catch{}},[view]);
   useEffect(()=>{attachSounds(document);const f=()=>play('nav');addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);
   // Klik na záložku, na které už jsme (třeba Skladby z otevřené písně): stránka v rámu se vrátí na začátek záložky.
   useEffect(()=>{const f=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1)||'home';if(v===(location.hash.slice(1)||'home')&&v!=='settings')send({zpGo:v});};
@@ -112,7 +113,7 @@ export default function App(){
   // Klik kamkoli do rozhraní mimo okno (záhlaví, panel, okraje) zavře otevřené okno ve stránce – jako klik vedle okna.
   useEffect(()=>{const f=e=>{if(e.target.closest?.('[aria-expanded][title]'))return;send({zpCloseModals:1});};document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f);},[]);
   // Akce z panelu a záhlaví: okna a hledání patří stránkám v rámu, z Nastavení se nejdřív vrátí na poslední stránku.
-  function act(m){if(m.theme){setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
+  function act(m){if(m.theme){if(SINGLE.includes(look.skin))return;setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
 
   const date=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'}),time=now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
   return <div className="relative h-dvh overflow-hidden" style={{'--frame-left':railOff?'12px':'84px'}}>
@@ -131,7 +132,7 @@ export default function App(){
     </div>
     {/* podpis PatiSoft 2026 vpravo dole – v pozadí za obsahem, mimo posuvník */}
     <span aria-hidden="true" className={`pointer-events-none fixed bottom-6 right-10 z-0 hidden rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-medium text-accent/70 transition-opacity duration-300 lg:block ${focus?'opacity-0':''}`}>PatiSoft 2026</span>
-    <Rail hide={focus} off={railOff} act={act} theme={look.theme} ver={info?.ver}/>
+    <Rail hide={focus} off={railOff} act={act} theme={look.theme} ver={info?.ver} single={SINGLE.includes(look.skin)}/>
     {/* tlačítko uprostřed: schová panel (obsah se roztáhne) a zase ho vysune */}
     <button type="button" onClick={()=>setRailOff(!railOff)} aria-label={railOff?'Ukázat panel':'Schovat panel'} title={railOff?'Ukázat panel':'Schovat panel'}
       className={`group fixed top-1/2 z-40 hidden h-[68px] w-[18px] -translate-y-1/2 text-muted transition-[left,color,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:text-accent lg:block ${focus?GONE:''}`} style={{left:`calc(var(--frame-left) - 1px)`}}>

@@ -5,7 +5,7 @@
 Výsledek: tester/vysledky/funkce_<datum-čas>/funkce.json (+ snímky při chybě). Na kopii dat, nic skutečného nemění.
 Stavy: funguje / chyba / jen ručně / neověřeno.
 """
-import json, re, sys, time, traceback
+import unicodedata, json, re, sys, time, traceback
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zaklad import Aplikace, ramec, nova_slozka_vysledku
@@ -187,7 +187,8 @@ def t_abc(t):
 def t_interpret(t):
     t.tab('songs'); a = t.f.locator('#topArtists button').first; jm = a.get_attribute('data-a'); a.click(); t.page.wait_for_timeout(400)
     r = [x.inner_text() for x in t.f.locator('#songs button[data-k]').all()]
-    ma(r and all(jm.lower() in x.lower() for x in r), f'filtr interpreta {jm} ukazuje i cizí písně'); a.click(); return f'{jm}: {len(r)} písní'
+    bez = lambda x: unicodedata.normalize('NFD', x).encode('ascii', 'ignore').decode().lower()   # porovnat bez háčků (data-a je bez diakritiky)
+    ma(r and all(bez(jm) in bez(x) for x in r), f'filtr interpreta {jm} ukazuje i cizí písně'); a.click(); return f'{jm}: {len(r)} písní'
 
 @test(24)
 def t_quick(t):
@@ -221,7 +222,7 @@ def t_odkaz(t):
 
 @test(29)
 def t_import(t):
-    t.tab('songs'); p = t.out / 'import-test.txt'; p.write_text(PISEN.replace('Rybnik', 'Import'), encoding='utf-8')
+    t.tab('songs'); p = t.out / 'import-test.txt'; p.write_text('{title: Zkusebni pisen Import}\n' + PISEN, encoding='utf-8')
     t.f.locator('#imp').set_input_files(str(p)); t.page.wait_for_timeout(1200)
     r = t.hledej('Zkusebni pisen Import'); ma(r, 'importovaná píseň není ve Skladbách'); return 'TXT import funguje (PDF jen ručně)'
 
@@ -306,9 +307,10 @@ def t_transpozice(t):
 
 @test(43, 44)
 def t_capo(t):
-    t.nova_pisen(); a = t.out_text(); t.klik('#cUp'); ma(t.f.locator('#cVal').inner_text().strip() == '1', 'kapodastr se nezvýšil'); b = t.out_text()
+    t.nova_pisen(); t.klik('#cmode [data-v=shift]'); a = t.out_text(); t.klik('#cUp');   # hmaty se přepočítají jen v režimu „přepočítat akordy“
+    ma(t.f.locator('#cVal').inner_text().strip() == '1', 'kapodastr se nezvýšil'); b = t.out_text()
     ma(a != b, 'kapodastr nepřepočítal hmaty'); t.klik('#reset'); ma(t.f.locator('#cVal').inner_text().strip() == '0' and t.f.locator('#tVal').inner_text().strip() == '0', 'Vynulovat nefunguje')
-    return 'kapodastr i vynulování'
+    t.klik('#cmode [data-v=keep]'); return 'kapodastr i vynulování'
 
 @test(45)
 def t_tonina(t):
@@ -365,7 +367,8 @@ def t_sm(t):
 def t_yt(t):
     t.tab('songs'); t.klik('#newSong'); t.f.locator('#eMode [data-v=text]').click(); t.f.locator('#eTitle').fill('YouTube test'); t.f.locator('#eYt').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
     t.f.locator('#eBody').fill(PISEN); t.klik('#eSave'); t.page.wait_for_timeout(800)
-    ma(t.f.locator('.ytv iframe,#ytBox iframe,iframe[src*="youtube"]').count() > 0, 'přehrávač YouTube se neukázal'); return 'přehrávač se vloží (zástupný)'
+    # v testu je YouTube jen zástupný skript – iframe nevznikne, ověří se, že se ukáže box přehrávače s ovládáním
+    ma(t.f.locator('#ytBox').is_visible(), 'přehrávač YouTube se neukázal'); return 'box přehrávače se ukáže (YouTube v testu zástupný)'
 
 @test(58)
 def t_tisk(t):
@@ -400,14 +403,15 @@ def t_focus(t):
     ma(re.search(r'\d:\d\d', t.f.locator('#fClock').inner_text() or ''), 'v soustředění chybí hodiny')
     for b in ('#fCols', '#fHide', '#fHide', '#fNextS', '#fPrevS'): t.klik(b)
     if t.f.locator('#fFsP').is_visible(): t.klik('#fFsP')   # A+ jen při jednom sloupci
-    t.klik('#fPlay'); t.page.wait_for_timeout(400)
-    if t.f.locator('#fSpP').is_visible(): t.klik('#fSpP')
-    t.klik('#fPlay')
+    if t.f.locator('#fPlay').is_visible():   # ▶ jen když se píseň v jednom sloupci posouvá
+        t.klik('#fPlay'); t.page.wait_for_timeout(400)
+        if t.f.locator('#fSpP').is_visible(): t.klik('#fSpP')
+        t.klik('#fPlay')
     t.klik('#fClose'); ma(not t.f.locator('#focus').is_visible(), 'Zavřít soustředění nefunguje')
     t.page.keyboard.press('f'); t.page.wait_for_timeout(300); ma(t.f.locator('#focus').is_visible(), 'klávesa F soustředění neotevře'); t.page.keyboard.press('Escape')
     p2 = t.app.otevri('novy/#songs', nacti_data=False); f2 = ramec(p2); p2.wait_for_timeout(600)
     f2.locator('#songs button[data-k]').first.click(); p2.wait_for_timeout(400); f2.locator('#focusBtn').click(); p2.wait_for_timeout(600)
-    op = p2.locator('header').evaluate('e => getComputedStyle(e).opacity'); p2.keyboard.press('Escape'); p2.close()
+    op = p2.locator('header').evaluate('e => { let o = 1; for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o }')   # výsledná průhlednost i s rodiči; p2.keyboard.press('Escape'); p2.close()
     ma(float(op) < .1, 'nový vzhled: soustředění neskryje záhlaví'); return 'soustředění, ovládání, hodiny, F/Esc, nový vzhled skryje rozhraní'
 
 @test(71, 72, 73)

@@ -21,7 +21,7 @@ Každý agent má pod svým jménem vlastní prohlížeč i vlastní kopii dat:
     python tester/ovladac.py @novacek dotazy ano|ne         # jak odpovídat na dialogy prohlížeče (confirm/alert)
     python tester/ovladac.py @novacek cekej 800
     python tester/ovladac.py @novacek stop
-Poznámka: zpěvník maže na dva kliky („Opravdu smazat? Klikni znovu“), ne dialogem prohlížeče.
+Poznámka: zpěvník maže na dva kliky („Opravdu? Znovu“), ne dialogem prohlížeče.
 Snímky a záznam jsou v tester/vysledky/ovladac/<jmeno>/.
 """
 import json, os, subprocess, sys, time, urllib.request
