@@ -100,7 +100,7 @@ export default function App(){
 
   // Zprávy z rámu: přepnutí záložky, režim soustředění, počty písní a verze.
   useEffect(()=>{const f=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
-      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){childView.current=d.view;location.replace('#'+d.view);}else childView.current=d.view||'home';try{attachSounds(frame.current.contentDocument);}catch{}return;}
+      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else childView.current='home';/* start vždy na Domů – žádný přeskok na poslední záložku (a žádné pípnutí) */try{attachSounds(frame.current.contentDocument);}catch{}return;}
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
       if(typeof d.zpCal==='boolean'){setCalOpen(d.zpCal);return;}
@@ -115,7 +115,7 @@ export default function App(){
     addEventListener('message',f);return()=>removeEventListener('message',f);},[]);
   useEffect(()=>{setMore(false);if(!inFrame)return;// rámeček už ukazuje tuhle záložku (změnu poslal on) → neposílat zpět; porovnává se skutečná záložka, ne jednorázový příznak
     if(childView.current===view)return;if(ready.current){childView.current=view;send({zpGo:view});}try{frame.current?.contentWindow?.focus();}catch{}},[view]);
-  useEffect(()=>{attachSounds(document);const f=()=>play('nav');addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);
+  useEffect(()=>{attachSounds(document);const t0=Date.now();const f=()=>{if(Date.now()-t0>2500)play('nav');};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);
   // Klik na záložku, na které už jsme (třeba Skladby z otevřené písně): stránka v rámu se vrátí na začátek záložky.
   useEffect(()=>{const f=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1)||'home';if(v===(location.hash.slice(1)||'home')&&v!=='settings')send({zpGo:v});};
     document.addEventListener('click',f);return()=>document.removeEventListener('click',f);},[]);

@@ -109,7 +109,8 @@ function hraj(o){
       const sw=Math.max(1.6,7*K);let zb=celkem*eio(ur);ctx.strokeStyle=g;ctx.lineWidth=sw;ctx.lineCap='round';ctx.lineJoin='round';
       useky.forEach((u,i)=>{if(zb<=0)return;const l=delky[i];ctx.setLineDash(zb<l?[Math.max(.01,zb*K),(l+20)*K]:[]);ctx.beginPath();
         for(const[t,c]of u){if(t==='M')ctx.moveTo(X(c[0]),Y(c[1]));else if(t==='L')ctx.lineTo(X(c[0]),Y(c[1]));else ctx.quadraticCurveTo(X(c[0]),Y(c[1]),X(c[2]),Y(c[3]))}ctx.stroke();zb-=l});ctx.setLineDash([])}
-    const ut=faze(s,2.8,.5);if(ut>0&&imgs&&imgs.t){ctx.globalAlpha=ut;ctx.drawImage(imgs.t,...cil());ctx.globalAlpha=1}
+    const ut=faze(s,2.15,.7);   // motto a PatiSoft 2026 se objevují spolu s linkou rámečku, ne až po ní
+    if(ut>0&&imgs&&imgs.t){ctx.globalAlpha=ut;ctx.drawImage(imgs.t,...cil());ctx.globalAlpha=1}
     ctx.restore();
     // jen logo s raketou: bez lišty načítání, verze a podpisu dole
     if(!hotovo)raf=requestAnimationFrame(kresli)}
