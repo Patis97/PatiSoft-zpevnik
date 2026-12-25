@@ -652,6 +652,9 @@ html.embed .app{grid-template-columns:minmax(0,1fr)!important;min-height:100vh}
 html.embed body{padding-bottom:0!important}
 html.embed main{padding-top:var(--embed-top,16px)!important}
 html.embed .countdown{bottom:18px}
+/* Domů v novém vzhledu: bez velké karty s datem a hodinami (čas je v záhlaví), bez dlaždice otevřených písniček a bez kalendáře (je pod hodinami v záhlaví) */
+html.embed [data-sec=home] .hero,html.embed .tile:has(#sOpens),html.embed .card:has(#miniCal){display:none!important}
+html.embed [data-sec=home] .tiles{margin-top:0}
 /* motiv PatiSoft: barvy z nového rozhraní (proměnné --c1…--c5, --a1, --a2 posílá rám) */
 html[data-skin=patisoft]{font-family:Poppins,Inter,sans-serif;--c1:96 165 250;--c2:37 99 235;--c3:30 58 138;--c4:14 116 144;--c5:29 78 216;--a1:59 130 246;--a2:29 78 216;
   --bg:color-mix(in srgb,rgb(var(--c3)) 9%,#01030a);--card:color-mix(in srgb,rgb(var(--c3)) 24%,#070b17);--ink:#e9eefb;--mut:#9aa8c6;--line:rgb(var(--c1) / .18);--soft:rgb(var(--c1) / .14);--red:rgb(var(--c1));--green:#6ee7b7;
