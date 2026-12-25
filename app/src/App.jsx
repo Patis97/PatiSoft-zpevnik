@@ -89,7 +89,7 @@ export default function App(){
   useEffect(()=>{setLook({});},[]);
 
   // Obsah začíná pod záhlavím a řádkem s nadpisem: jejich výška se měří, takže nic nepřekrývá.
-  useLayoutEffect(()=>{const el=top.current;const f=()=>{const r=el.getBoundingClientRect(),d=document.documentElement.style;d.setProperty('--frame-top',Math.round(r.bottom+10)+'px');d.setProperty('--rail-top',Math.round(r.bottom+10)+'px');};
+  useLayoutEffect(()=>{const el=top.current;const f=()=>{const r=el.getBoundingClientRect(),d=document.documentElement.style;d.setProperty('--frame-top',Math.round(r.bottom+10)+'px');const hb=el.querySelector('header')?.getBoundingClientRect().bottom||r.bottom;d.setProperty('--rail-top',Math.round(hb+8)+'px');};
     f();const ro=new ResizeObserver(f);ro.observe(el);return()=>ro.disconnect();},[]);
 
   // Zprávy z rámu: přepnutí záložky, režim soustředění, počty písní a verze.
@@ -122,7 +122,7 @@ export default function App(){
         <span className="relative hidden lg:flex lg:gap-2"><Round icon="gear" label="Nastavení" href="#settings"/></span>
       </header>
       {/* Řádek s nadpisem stránky a ukazateli (jen na počítači). */}
-      <div className="hidden items-center gap-8 pb-1 pl-[84px] pr-6 pt-2 lg:flex">
+      <div className={`hidden items-center gap-8 pb-1 pl-[84px] pr-6 pt-2 ${view==='home'?'':'lg:flex'}`}>
         <AnimatePresence mode="wait" initial={false}><motion.div key={view} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.25,ease:EASE}} className="w-[226px] shrink-0">
           <h1 className="text-[28px] font-medium leading-[1.1] tracking-tight">{cur.label}</h1><p className="mt-1 truncate text-xs text-dim">{SUB[view]}</p></motion.div></AnimatePresence>
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-8 overflow-x-auto">
