@@ -696,6 +696,8 @@ html[data-skin=patisoft] :is(.pri,.sec,.tb,.play,.seg,.step,.calbtn,.skinbtn,.li
 html[data-skin=patisoft] .seg button{border-radius:4px!important}
 /* nový vzhled: menší písmo jako v záložkách záhlaví (základ asi 13 px) – obsah stránek se zmenší celý, i s odstupy */
 html.embed[data-skin=patisoft] main{zoom:.82;max-width:1700px}
+/* spodek obsahu končí ve stejné výšce jako přilepený pravý panel (12 px od okraje) – panel na konci stránky neposkočí nahoru a poslední píseň je zarovnaná s ním */
+@media(min-width:761px){html.embed[data-skin=patisoft] main{padding-bottom:calc(14px / .82)!important}}
 html.embed[data-skin=patisoft] .mbox{zoom:.85}
 /* telefon: nezmenšovat (tlačítka by měla jen ~31 px), dotykové plochy aspoň 44 px */
 @media(max-width:760px){html.embed[data-skin=patisoft] main,html.embed[data-skin=patisoft] .mbox{zoom:1}
