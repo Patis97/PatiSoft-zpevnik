@@ -140,7 +140,9 @@ export default function App(){
         <path d="M1.5 0C1.5 7 4 10 9 10H12Q17 10 17 15V53Q17 58 12 58H9C4 58 1.5 61 1.5 68H0V0Z" fill="var(--bg)"/>
         <path d="M1.5 0C1.5 7 4 10 9 10H12Q17 10 17 15V53Q17 58 12 58H9C4 58 1.5 61 1.5 68" fill="none" stroke="var(--line)" strokeWidth="1"/>
       </svg>
-      <Ico n="arrow" className={`absolute left-[4px] top-1/2 h-3 w-3 -translate-y-1/2 transition-transform duration-300 ${railOff?'':'rotate-180'}`}/></button>
+      {/* šipka z písmene A (jako v PatiSoft English): otočí se až na konci jízdy panelu */}
+      <span className="absolute left-[3px] top-1/2 grid h-[14px] w-[14px] -translate-y-1/2 place-items-center"><svg viewBox="0 0 24 24" aria-hidden="true" className="h-[13px] w-[13px]"
+        style={{transform:`rotate(${railOff?90:-90}deg)`,transition:'transform 380ms cubic-bezier(.45,0,.35,1) 90ms'}}><path fill="currentColor" d="M1 19.5 1 20 6.2 20 6.2 19.8 12.5 9.2 13 9.3 16.7 15.4 16.7 15.8 16.4 16.2 11.2 16.2 10.5 16.5 10 17.3 10 18.8 10.2 19.3 10.7 19.9 10.7 20 21.7 20 21.8 19.8 22.3 19.4 22.8 18.9 22.9 18.9 22.9 17.2 22.7 17.1 14.3 4.1 14.3 3.9 11.1 3.9 10.7 4.7 1.2 19.5Z"/></svg></span></button>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3'}`}>
       <div className={`flex h-full flex-col overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
