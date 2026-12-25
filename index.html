@@ -664,6 +664,8 @@ html.embed[data-skin=patisoft] main h1{font-size:32px}
 .calbox{width:min(1040px,100%);scrollbar-width:none}.calbox::-webkit-scrollbar{display:none}
 .calbox .bcal button{min-height:54px;padding:5px 6px}
 @media(min-width:900px){.calbox{display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:18px;align-items:start}.calbox>.mhead{grid-column:1/-1}.calbox>.bcal{grid-column:1}.calbox>.note{grid-column:1;grid-row:3}.calbox>.dayp{grid-column:2;grid-row:2/4}}
+/* nový vzhled: velké nadpisy stránek pryč, název záložky je nahoře v rámu (název zpěvníku a písničky zůstává) */
+html.embed :is([data-sec=chords],[data-sec=tuner],[data-sec=metro])>h1,html.embed #booksHome .title h1,html.embed.zp-all #bkName{display:none}
 /* Domů v novém vzhledu: bez velké karty s datem a hodinami (čas je v záhlaví), bez dlaždice otevřených písniček a bez kalendáře (je pod hodinami v záhlaví) */
 html.embed [data-sec=home] .hero,html.embed .tile:has(#sOpens),html.embed .card:has(#miniCal){display:none!important}
 html.embed [data-sec=home] .tiles{margin-top:0}
@@ -3036,7 +3038,7 @@ if(EMBED){
   document.documentElement.classList.add('embed');
   const toParent=m=>{try{parent.postMessage(m,location.origin)}catch(e){}};
   const navOf=()=>st.tab==='books'?(allMode?'songs':'books'):st.tab;
-  let lastView=navOf();const report=()=>{const v=navOf();if(v!==lastView){lastView=v;toParent({zpView:v})}};
+  let lastView=navOf();const report=()=>{document.documentElement.classList.toggle('zp-all',!!allMode);const v=navOf();if(v!==lastView){lastView=v;toParent({zpView:v})}};
   const _navMark=navMark;navMark=function(){_navMark();report()};
   new MutationObserver(()=>toParent({zpFocus:!$('#focus').hidden})).observe($('#focus'),{attributes:true,attributeFilter:['hidden']});
   new MutationObserver(()=>toParent({zpCal:!$('#calModal').hidden})).observe($('#calModal'),{attributes:true,attributeFilter:['hidden']});
