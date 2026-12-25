@@ -2896,7 +2896,7 @@ addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
 const APP_VERSION='1.64',APP_DATE='20. 12. 2026';
 const CHANGES=[
- ['1.64','25. 12. 2026','Nové logo a ikona aplikace (značka PatiSoft: lesklé P, otevřený rámeček, ikona P SONG). Úvodní animace s raketou při otevření (kliknutím nebo Esc se přeskočí, vypnout jde v Nastavení nového vzhledu).'],
+ ['1.64','25. 12. 2026','Nové logo a ikona aplikace (značka PatiSoft: lesklé P, otevřený rámeček, ikona P SONG). Úvodní animace s raketou při otevření (kliknutím nebo Esc se přeskočí, vypnout jde v Nastavení nového vzhledu). Nový vzhled: nenápadné obrysy kytar v pozadí, tlačítka v levém panelu jdou zase kliknout a nejsou zdvojená (nastavení jen vpravo nahoře, data jen v panelu).'],
  ['1.63','25. 12. 2026','Nový vzhled (…/novy/): rozvržení jako přehled CRM – záložky nahoře s natahovací pilulkou, úzký panel s ikonami vlevo, nadpis s ukazateli; barvy tmavá fialovočerná s tyrkysovou a písmo Poppins.'],
  ['1.62','20. 12. 2026','Nový vzhled PatiSoft na zkoušku: adresa …/PatiSoft-zpevnik/novy/ (levý panel s pilulkou, tmavý i světlý režim, 5 barev, zvuky, Nastavení). Nové vzhledy stránek: PatiSoft, Les a Papírový zpěvník.'],
  ['1.61','20. 12. 2026','PATISOFT 2026 u verze vlevo dole.'],
@@ -3021,10 +3021,11 @@ if(EMBED){
   const _navMark=navMark;navMark=function(){_navMark();report()};
   new MutationObserver(()=>toParent({zpFocus:!$('#focus').hidden})).observe($('#focus'),{attributes:true,attributeFilter:['hidden']});
   const onMsg=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
-    if((d.zpGo||d.zpSearch||d.zpNew)&&(!lists||!books)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
+    if((d.zpGo||d.zpSearch||d.zpNew||d.zpLink)&&(!lists||!books)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
     if(d.zpGo){const b=$(`#nav [data-t=${d.zpGo}]`);if(b&&navOf()!==d.zpGo)b.click();else if(b&&d.zpGo!=='home'&&!$('#songView').hidden)b.click()}
     if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal')openCal();if(d.zpOpen==='ver')openVer();
     if(d.zpSearch){if(navOf()!=='songs'||!$('#songView').hidden)$('#nav [data-t=songs]').click();setTimeout(()=>{const f=$('#filter');f.focus();f.select()},80)}
+    if(d.zpLink){if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#linkBtn').click(),80)}
     if(d.zpNew){if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#newSong').click(),80)}
     if(d.zpLook){const L=d.zpLook,r=document.documentElement;st.skin=L.skin;st.theme=L.theme;save();applySkin();applyTheme();
       if(L.color)r.dataset.color=L.color;else delete r.dataset.color;
