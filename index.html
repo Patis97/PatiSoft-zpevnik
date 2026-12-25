@@ -688,6 +688,8 @@ html.embed :is([data-sec=chords],[data-sec=tuner],[data-sec=metro])>h1,html.embe
 .calbox #noteForm .pri{width:100%;height:44px;flex:none}
 /* panel Nejhranější vpravo u Skladeb až dolů (obsah je zmenšený zoomem, proto výšku dělíme) */
 html.embed[data-skin=patisoft] .quick{top:12px;max-height:calc((100vh - 24px) / .82)}
+/* stejně panel Kapodastr a tónina u písně */
+html.embed[data-skin=patisoft] .capo{top:12px;max-height:calc((100vh - 24px) / .82)}
 html[data-skin=patisoft] :is(.quick,.quick *,.arts button){font-family:Poppins,Inter,-apple-system,"Segoe UI",system-ui,sans-serif!important}
 /* vzhled PatiSoft: tenký posuvník v barvě motivu, bez šipek a bez podkladu */
 html[data-skin=patisoft],html[data-skin=patisoft] *{scrollbar-width:thin;scrollbar-color:rgb(var(--c1) / .35) transparent}
