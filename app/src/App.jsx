@@ -13,6 +13,8 @@ const TABS=[{label:'Domů',icon:'home',v:'home'},{label:'Skladby',icon:'songs',v
 const SET={label:'Nastavení',icon:'gear',v:'settings'},ALL=[...TABS,SET];
 const GONE=' pointer-events-none opacity-0';
 const LOOK_KEY='zp-look',readLook=()=>{let L={};try{L=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');}catch{}return {theme:L.theme||'dark',color:L.color||'teal',skin:L.skin||'patisoft',guitars:L.guitars||'on'};};
+// po obnovení (i otevření) stránky vždy začít na Domů – bez přeskakování mezi záložkami
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 const useHash=()=>{const [h,setH]=useState(location.hash.slice(1));useEffect(()=>{const f=()=>setH(location.hash.slice(1));addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);return h;};
 
 // Záložky s „pilulkou“: přední hrana vyrazí první a rychleji, zadní ji dotáhne – při přesunu se pilulka natáhne.
