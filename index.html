@@ -660,6 +660,10 @@ html[data-skin=patisoft] .seg button{border-radius:4px!important}
 html.embed[data-skin=patisoft] main{zoom:.82;max-width:1700px}
 html.embed[data-skin=patisoft] .mbox{zoom:.85}
 html.embed[data-skin=patisoft] main h1{font-size:32px}
+/* kalendář se vejde celý bez posuvníku: nižší políčka, poznámky dne vedle mřížky na širokém okně */
+.calbox{width:min(1040px,100%);scrollbar-width:none}.calbox::-webkit-scrollbar{display:none}
+.calbox .bcal button{min-height:54px;padding:5px 6px}
+@media(min-width:900px){.calbox{display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:18px;align-items:start}.calbox>.mhead{grid-column:1/-1}.calbox>.bcal{grid-column:1}.calbox>.note{grid-column:1;grid-row:3}.calbox>.dayp{grid-column:2;grid-row:2/4}}
 /* Domů v novém vzhledu: bez velké karty s datem a hodinami (čas je v záhlaví), bez dlaždice otevřených písniček a bez kalendáře (je pod hodinami v záhlaví) */
 html.embed [data-sec=home] .hero,html.embed .tile:has(#sOpens),html.embed .card:has(#miniCal){display:none!important}
 html.embed [data-sec=home] .tiles{margin-top:0}
@@ -2905,8 +2909,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.67',APP_DATE='20. 12. 2026';
+const APP_VERSION='1.68',APP_DATE='20. 12. 2026';
 const CHANGES=[
+ ['1.68','25. 12. 2026','Nový vzhled: název záložky nahoře v rámu, levý panel jde schovat tlačítkem uprostřed (obsah se roztáhne), plynulé přepnutí slunce a měsíce, kalendář celý bez posuvníku (druhý klik nebo klik vedle ho zavře), PatiSoft 2026 v pozadí, P v panelu na střed.'],
  ['1.67','25. 12. 2026','Nový vzhled: menší písmo v obsahu stránek a v Nastavení (jako záložky v záhlaví), podpis PatiSoft 2026 vpravo dole.'],
  ['1.66','25. 12. 2026','Nový vzhled: ostřejší rohy karet a tlačítek v obsahu stránek; bez řádku s nadpisem a ukazateli na záložkách.'],
  ['1.65','25. 12. 2026','Nový vzhled: Domů bez velkých hodin, dlaždice otevřených písniček a kalendáře; levý panel od záhlaví až dolů. Úvod jen s logem a raketou, kytary v pozadí, bez lišty načítání. Ikona v záložce s nápisem SONG.'],
@@ -3034,16 +3039,18 @@ if(EMBED){
   let lastView=navOf();const report=()=>{const v=navOf();if(v!==lastView){lastView=v;toParent({zpView:v})}};
   const _navMark=navMark;navMark=function(){_navMark();report()};
   new MutationObserver(()=>toParent({zpFocus:!$('#focus').hidden})).observe($('#focus'),{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>toParent({zpCal:!$('#calModal').hidden})).observe($('#calModal'),{attributes:true,attributeFilter:['hidden']});
   const onMsg=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
     if((d.zpGo||d.zpSearch||d.zpNew||d.zpLink)&&(!lists||!books)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
     if(d.zpGo){const b=$(`#nav [data-t=${d.zpGo}]`);if(b&&navOf()!==d.zpGo)b.click();else if(b&&d.zpGo!=='home'&&!$('#songView').hidden)b.click()}
-    if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal')openCal();if(d.zpOpen==='ver')openVer();
+    if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal'){const m=$('#calModal');if(m.hidden)openCal();else closeModal(m)}if(d.zpOpen==='ver')openVer();
     if(d.zpSearch){if(navOf()!=='songs'||!$('#songView').hidden)$('#nav [data-t=songs]').click();setTimeout(()=>{const f=$('#filter');f.focus();f.select()},80)}
     if(d.zpLink){if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#linkBtn').click(),80)}
     if(d.zpNew){if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#newSong').click(),80)}
     if(d.zpLook){const L=d.zpLook,r=document.documentElement;st.skin=L.skin;st.theme=L.theme;save();applySkin();applyTheme();
       if(L.color)r.dataset.color=L.color;else delete r.dataset.color;
       for(const k of['c1','c2','c3','c4','c5','a1','a2','on-a'])if(L.vars&&L.vars[k])r.style.setProperty('--'+k,L.vars[k]);else r.style.removeProperty('--'+k)}
+    if(d.zpCloseModals)document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='ghModal')closeModal(m)});
     if(typeof d.zpTop==='number')document.documentElement.style.setProperty('--embed-top',d.zpTop+'px');
   };
   addEventListener('message',onMsg);
