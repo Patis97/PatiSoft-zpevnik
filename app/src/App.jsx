@@ -58,7 +58,7 @@ function Rail({hide,off,act,theme,ver,single,lock}){
     <RailBtn label={single?'Tento vzhled stránek má jen jednu podobu':theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>single?play('press'):act({theme:1})}><span className={single?'opacity-40':''}><ThemeIco theme={theme}/></span></RailBtn>
     {/* lesklé P z loga a verze – klik ukáže, co je nového */}
     <button type="button" data-toggle="" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex w-[48px] flex-col items-center justify-center gap-1.5 rounded-2xl pb-1.5 pt-2 text-center transition-colors hover:bg-track">
-      <span className="block h-7 w-7 translate-x-[2px]" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
+      <span className="block h-6 w-6 translate-x-[2px]" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
       <span className="text-[13px] font-bold tabular-nums leading-none text-muted">{ver||''}</span>
       <span className="text-[10px] leading-none text-dim" title="© PatiSoft 2026">©</span></button>
   </aside>
