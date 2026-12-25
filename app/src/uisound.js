@@ -56,7 +56,7 @@ export function attachSounds(doc) {
     const t = target(e.target);
     if (!t || t.disabled) return;
     if (t.matches('[data-sound=clock]')) play('clock');
-    else if (t.matches('[data-sound=none]')) return;           // zavření kalendáře je potichu
+    else if (t.matches('[data-sound=close]')) play('close');   // zavření kalendáře: jiný, sestupný zvuk
     else if (t.matches('[role=radio],[role=tab],input[type=checkbox]')) play('toggle');
     else if (!t.matches('aside a,nav a')) play('press');   // odkazy v liště hrají zvuk přepnutí
   }, { passive: true });

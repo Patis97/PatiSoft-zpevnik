@@ -123,7 +123,7 @@ export default function App(){
         <span className="pointer-events-none absolute inset-y-0 left-0 w-[min(46vw,560px)] overflow-hidden" aria-hidden="true"><LogoDots/></span>
         <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[26px] sm:h-[34px]"/></span></a>
         <div className="relative flex flex-1 justify-center"><Tabs view={view}/></div>
-        <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound={calOpen?'none':'clock'} aria-expanded={calOpen} title={calOpen?'Zavřít kalendář':'Kalendář a poznámky'} className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
+        <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound={calOpen?'close':'clock'} aria-expanded={calOpen} title={calOpen?'Zavřít kalendář':'Kalendář a poznámky'} className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
           <span className="hidden text-right leading-tight xl:block"><span className="block text-[11px] text-muted first-letter:uppercase">{date}</span>{info?.nd&&<span className="block text-[10px] text-dim">{info.nd}</span>}</span>
           <b className="text-lg font-medium tabular-nums">{time}</b><span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-b from-a1 to-a2 on-a"><Ico n="cal" className="h-4 w-4"/></span></button>
         <span className="relative hidden lg:flex lg:gap-2"><Round icon="gear" label="Nastavení" href="#settings"/></span>
