@@ -50,9 +50,10 @@ function Rail({hide,act,theme,ver}){
     <RailBtn icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/>
     <RailBtn icon={theme==='dark'?'sun':'moon'} label={theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>act({theme:1})}/>
     {/* lesklé P z loga a verze – klik ukáže, co je nového */}
-    <button type="button" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex flex-col items-center gap-1.5 rounded-2xl px-1 pb-1 pt-2 transition-colors hover:bg-track">
-      <span className="block h-7 w-7" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
-      <span className="text-[10px] font-medium tabular-nums leading-none text-dim">{ver||''}</span></button>
+    <button type="button" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex w-[48px] flex-col items-center justify-center gap-1.5 rounded-2xl pb-1.5 pt-2 text-center transition-colors hover:bg-track">
+      <span className="block h-8 w-8" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
+      <span className="text-[13px] font-bold tabular-nums leading-none text-muted">{ver||''}</span>
+      <span className="text-[10px] leading-none text-dim" title="© PatiSoft 2026">©</span></button>
   </aside>
   {createPortal(<span role="tooltip" aria-hidden={!(tip&&!hide)} style={{transform:`translate3d(${tip?.x??-999}px,${tip?.y??-999}px,0) translateY(-50%)`,opacity:tip&&!hide?1:0,willChange:'transform,opacity',transition:'opacity .15s'}}
     className="pointer-events-none fixed left-0 top-0 z-50 whitespace-nowrap rounded-lg border border-line bg-sheet px-2.5 py-1.5 text-xs font-medium text-ink shadow-md">{tip?.l||''}</span>,document.body)}</>;
