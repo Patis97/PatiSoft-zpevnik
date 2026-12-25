@@ -116,8 +116,8 @@ export default function App(){
         <span className="relative hidden lg:flex lg:gap-2"><Round icon="gear" label="Nastavení" href="#settings"/></span>
       </header>
     </div>
-    {/* podpis PatiSoft 2026 vpravo dole */}
-    <span aria-hidden="true" className={`pointer-events-none fixed bottom-5 right-6 z-20 hidden rounded-full bg-accent/15 px-2.5 py-1 text-[10px] font-medium text-accent transition-opacity duration-300 lg:block ${focus?'opacity-0':''}`}>PatiSoft 2026</span>
+    {/* podpis PatiSoft 2026 vpravo dole – v pozadí za obsahem, mimo posuvník */}
+    <span aria-hidden="true" className={`pointer-events-none fixed bottom-6 right-10 z-0 hidden rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-medium text-accent/70 transition-opacity duration-300 lg:block ${focus?'opacity-0':''}`}>PatiSoft 2026</span>
     <Rail hide={focus} act={act} theme={look.theme} ver={info?.ver}/>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[84px] lg:right-3'}`}>
