@@ -657,6 +657,8 @@ body{background:radial-gradient(1200px 500px at 70% -200px,#2b3f7a 0,transparent
   .mtr output{min-width:2.4ch;text-align:center;color:var(--ink);font-weight:800}.mtr span+button{margin-left:2px}.mtr output+button+span{margin-left:10px}
   .sview>.card{display:flex;flex-direction:column}.sview>.card>.auto{order:5}.sview>.card>#out{margin-top:8px}
 }
+/* okno otevřené z Nastavení nového vzhledu: vidět je jen okno, ne stránka zpěvníku */
+html.peek,html.peek body{background:transparent!important}html.peek body>*:not(.modal){visibility:hidden!important}html.peek .modal{background:rgba(0,0,0,.35)}
 .esave{position:sticky;bottom:0;z-index:2;background:var(--card);padding:8px 0;margin-bottom:-8px;border-top:1px solid var(--line)}
 .c.unk{text-decoration:underline dotted;text-underline-offset:3px;opacity:.8}
 /* ===== vnořeno v novém rozhraní PatiSoft (novy/) ===== */
@@ -1789,6 +1791,7 @@ async function refreshBook(){
       for(const k of Object.keys(b.added))if(!names.includes(k))delete b.added[k];
       if(b.kind==='folder')await readData(b);
       if(!b.numFixed){const n=await fixNumbers(b);if(n)msg(`Z ${n} názvů písniček jsem odstranil čísla ze zpěvníku (např. „152. “).`)}
+      if(b.artFixed!==ART_FIX){const n=await fixArtists(b);if(n)msg(`Sjednotil jsem interprety u ${n} ${plural(n,'písničky','písniček','písniček')} (nejdřív jméno, pak příjmení – např. „Daniel Landa“).`)}
     }catch(e){if(e.perm)locked.push(b)}
   }
   saveBooks();
@@ -2064,7 +2067,7 @@ $('#imp').addEventListener('change',async e=>{
     }catch(err){errs.push('Soubor '+f.name+' nejde načíst: '+err.message+'.')}
   }
   if(!all.length){msg(errs.length?errs.join(' '):'V souboru jsem nenašel žádnou písničku.');return}
-  for(const s of all)s.title=stripNum(s.title);
+  for(const s of all){s.title=stripNum(s.title);if(s.artist)s.artist=normArtist(s.artist)}
   const sb=srcBook();let n=0,skip=0;const have=new Set(sb.songs||[]);
   try{for(const s of all){const fn=fname(s.title,s.artist);if(curList)addToList(curList,sb.id+'|'+fn);if(have.has(fn)){skip++;continue}await writeSong(sb,fn,serialize(s));have.add(fn);n++;if(n%10===0)msg(`Ukládám… ${n} z ${all.length}`)}}
   catch(err){stop=' Import se zastavil: '+err.message+'.'}
@@ -2509,6 +2512,38 @@ if(location.hash==='#prijem'&&window.opener){
 // ---------- titles without songbook numbers ("152. Co mi za to dáš" → "Co mi za to dáš") ----------
 const NUM_RE=/^\s*\d{1,4}\s*\.\s*(?=\S)/;
 const stripNum=t=>(t||'').replace(NUM_RE,'');
+// ---- interpreti: vždy „Jméno Příjmení“ (Landa Daniel → Daniel Landa) ----
+const ART_FIX=1;
+const JMENA=new Set(('adam aleš alois anděl andrej antonín bedřich bohumil bohuslav boris bořek břetislav ctirad čestmír dalibor daniel david dominik dušan eduard emil erik evžen filip františek gustav hynek ignác igor ivan ivo jakub jan janek jarda jaromír jaroslav jindřich jiří josef kamil karel kryštof ladislav leoš libor lubomír luboš ludvík lukáš marcel marek marián martin matěj matyáš michal milan miloš miroslav mojmír oldřich ondřej oskar otakar pavel peter petr přemysl radek radim radko radomír richard robert roman rostislav rudolf samuel stanislav svatopluk šimon štěpán tadeáš tomáš vašek vašo václav viktor vilém vít vítězslav vladimír vlastimil vojtěch zbyněk zdeněk waldemar walter ota olda pepa jirka honza mirek '+
+ 'adéla alena alžběta andrea aneta anna barbora blanka božena dagmar dana daniela denisa dominika eliška ema eva gabriela hana helena helena irena iva ivana jana jarmila jaroslava jitka judita karolína kateřina klára kristýna lenka libuše lucie ludmila magda magdalena marcela markéta marie marta martina michaela milada milena miroslava monika naďa nikola olga pavla pavlína petra radka renata romana šárka simona soňa tereza vanda věra veronika vlasta zdena zdeňka zuzana hana marta helena yvonne ilona '+
+ 'bob john paul george scott peter michael david james mike tom jack frank elvis eric neil leonard joan janis jimi bruce billy freddie mick keith robbie elton phil sting adele amy').split(' '));
+const isName=w=>JMENA.has(String(w||'').toLowerCase().replace(/\.$/,''));
+function normArtist(a){
+  return String(a||'').split(/\s*,\s*/).map(p=>{const w=p.trim().split(/\s+/);
+    // dvě slova: když druhé je křestní jméno a první ne, prohodit
+    if(w.length===2&&isName(w[1])&&!isName(w[0])&&/^\p{Lu}/u.test(w[0]))return w[1]+' '+w[0];return p.trim()}).join(', ');
+}
+async function fixArtists(b){
+  let n=0;
+  for(const name of (b.songs||[]).slice()){
+    const s0=split(name);const na=normArtist(s0.artist);if(!s0.artist||na===s0.artist)continue;
+    try{
+      const txt=await readSong(b,name),s=parseBook(txt,name,true)[0];if(!s)continue;
+      s.artist=normArtist(s.artist||s0.artist);let fn=fname(s.title||s0.title,s.artist);if(fn===name)continue;
+      if((b.songs||[]).includes(fn)){   // stejná píseň už je pod správným jménem
+        let other='';try{other=await readSong(b,fn)}catch(e){}
+        const same=(parseBook(other,fn,true)[0]||{}).body===s.body;
+        if(same){await trashSong(b,name,txt);await delSong(b,name);const ok=b.id+'|'+name,nk=b.id+'|'+fn;renameKey(ok,nk);b.songs=b.songs.filter(x=>x!==name);if(b.added)delete b.added[name];n++;continue}
+        s.title=(s.title||s0.title)+' (2)';fn=fname(s.title,s.artist);if((b.songs||[]).includes(fn))continue}
+      await writeSong(b,fn,serialize(s));await delSong(b,name);
+      const ok=b.id+'|'+name,nk=b.id+'|'+fn;if(stats.songs[ok]){stats.songs[nk]={...stats.songs[ok],artist:s.artist};delete stats.songs[ok]}
+      const all=load('kapo-songs',{});if(all[ok]){all[nk]=all[ok];delete all[ok];store('kapo-songs',all)}
+      renameKey(ok,nk);b.songs=b.songs.map(x=>x===name?fn:x);if(b.added&&b.added[name]){b.added[fn]=b.added[name];delete b.added[name]}
+      if(st.cur===ok)st.cur=nk;n++;
+    }catch(e){}
+  }
+  b.artFixed=ART_FIX;saveBooks();saveStats();save();return n;
+}
 async function fixNumbers(b){
   if(b.numFixed)return 0;let n=0;
   for(const name of (b.songs||[]).slice()){
@@ -3196,17 +3231,25 @@ if(EMBED){
   new MutationObserver(()=>toParent({zpFocus:!$('#focus').hidden})).observe($('#focus'),{attributes:true,attributeFilter:['hidden']});
   new MutationObserver(()=>toParent({zpCal:!$('#calModal').hidden})).observe($('#calModal'),{attributes:true,attributeFilter:['hidden']});
   // „Pokračovat v úpravách“: rám už mohl přepnout záložku – řekneme mu, kde doopravdy jsme
+  // rám chce vědět, kdy je zavřené poslední okno (okno otevřené z Nastavení se pak zase schová)
+  {const mods=[...document.querySelectorAll('.modal')];let any=false;const mo=new MutationObserver(()=>{const a=mods.some(m=>!m.hidden);if(a!==any){any=a;toParent({zpModal:a})}});mods.forEach(m=>mo.observe(m,{attributes:true,attributeFilter:['hidden']}))}
   {let was=false;new MutationObserver(()=>{const h=$('#unsavedModal').hidden;if(h&&was){lastView=navOf();toParent({zpView:lastView})}was=!h}).observe($('#unsavedModal'),{attributes:true,attributeFilter:['hidden']})}
   const onMsg=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
     if((d.zpGo||d.zpSearch||d.zpNew||d.zpLink)&&(!lists||!books||!started)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
     if(d.zpGo){const b=$(`#nav [data-t=${d.zpGo}]`);if(b&&navOf()!==d.zpGo)b.click();else if(b&&d.zpGo!=='home'&&!$('#songView').hidden)b.click()}
-    if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal'){const m=$('#calModal');if(m.hidden)openCal();else closeModal(m)}if(d.zpOpen==='ver')openVer();
+    // druhý klik na stejné tlačítko okno zavře (dřív se otevřelo znovu)
+    if(d.zpOpen){const id={data:'dataModal',skin:'skinModal',cal:'calModal',ver:'verModal'}[d.zpOpen],m=id&&$('#'+id);
+      if(m&&!m.hidden)closeModal(m);
+      else{document.querySelectorAll('.modal:not([hidden])').forEach(x=>{if(x.id!=='ghModal'&&x.id!=='unsavedModal')closeModal(x)});
+        if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal')openCal();if(d.zpOpen==='ver')openVer()}}
     if(d.zpSearch){if(navOf()!=='songs'||!$('#songView').hidden)$('#nav [data-t=songs]').click();setTimeout(()=>{const f=$('#filter');f.focus();f.select()},80)}
+    if(d.zpLink&&!$('#linkModal').hidden){closeModal($('#linkModal'));return}   // druhý klik zavře
     if(d.zpLink)guard(()=>{if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#linkBtn').click(),80)});
     if(d.zpNew)guard(()=>{if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#newSong').click(),80)});
     if(d.zpLook){const L=d.zpLook,r=document.documentElement;st.skin=L.skin;st.theme=L.theme;save();applySkin();applyTheme();
       if(L.color)r.dataset.color=L.color;else delete r.dataset.color;
       for(const k of['c1','c2','c3','c4','c5','a1','a2','on-a'])if(L.vars&&L.vars[k])r.style.setProperty('--'+k,L.vars[k]);else r.style.removeProperty('--'+k)}
+    if(typeof d.zpPeek==='boolean')document.documentElement.classList.toggle('peek',d.zpPeek);
     if(d.zpCloseModals)document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='ghModal'&&m.id!=='unsavedModal')closeModal(m)});
     if(typeof d.zpTop==='number')document.documentElement.style.setProperty('--embed-top',d.zpTop+'px');
   };
