@@ -45,11 +45,11 @@ function ThemeIco({theme}){
 }
 // Úzký panel s ikonami vlevo: jen akce, které nejsou jinde (záložky nahoře, nastavení vpravo nahoře).
 // Popisek je na vlastní vrstvě, jen se posouvá a prolíná (žádné pruhy).
-function Rail({hide,off,act,theme,ver,single}){
+function Rail({hide,off,act,theme,ver,single,lock}){
   const [tip,setTip]=useState(null);
   const show=(el,kb)=>{if(!el||(kb&&!el.matches(':focus-visible'))){setTip(null);return;}const r=el.getBoundingClientRect(),l=el.getAttribute('aria-label');setTip(t=>t&&t.l===l?t:{l,x:r.right+12,y:r.top+r.height/2});};
   return <><aside onMouseOver={e=>show(e.target.closest('button'))} onMouseLeave={()=>setTip(null)} onFocus={e=>show(e.target.closest('button'),true)} onBlur={()=>setTip(null)} onClick={()=>setTip(null)}
-    inert={hide||off} className={`glass fixed bottom-3 left-3 top-[var(--rail-top)] z-30 hidden w-[60px] flex-col items-center gap-1.5 rounded-[30px] py-3 transition-[opacity,transform] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:flex${hide?GONE:''}${off?' pointer-events-none -translate-x-[84px] opacity-0':''}`}>
+    inert={hide||off||lock} className={`glass fixed bottom-3 left-3 top-[var(--rail-top)] z-30 hidden w-[60px] flex-col items-center gap-1.5 rounded-[30px] py-3 transition-[opacity,transform] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:flex${hide?GONE:''}${off?' pointer-events-none -translate-x-[84px] opacity-0':''}`}>
     <RailBtn icon="search" label="Hledat písničku" onClick={()=>act({zpSearch:1})}/>
     <RailBtn icon="plus" label="Nová písnička" onClick={()=>act({zpNew:1})}/>
     <RailBtn icon="link" label="Písnička z odkazu" toggle onClick={()=>act({zpLink:1})}/>
@@ -77,7 +77,7 @@ export default function App(){
   const frame=useRef(null),top=useRef(null),ready=useRef(false),childView=useRef(null),lastFrame=useRef('home');
   const [railOff,setRailOffState]=useState(()=>{try{return localStorage.getItem('zp-panel')==='skryty';}catch{return false;}});
   function setRailOff(v){setRailOffState(v);try{localStorage.setItem('zp-panel',v?'skryty':'');}catch{}}
-  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false),[peek,setPeek]=useState(false);
+  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false),[peek,setPeek]=useState(false),[fmodal,setFmodal]=useState(false),peekT=useRef(0),lastBtn=useRef(null);
   const send=msg=>{try{frame.current?.contentWindow?.postMessage(msg,location.origin);}catch{}};
   const hash=useHash(),cur=ALL.find(i=>i.v===hash)||ALL[0],view=cur.v,inFrame=view!=='settings';
   if(inFrame)lastFrame.current=view;
@@ -104,8 +104,11 @@ export default function App(){
       if(typeof d.zpCal==='boolean'){setCalOpen(d.zpCal);return;}
       // okno nad Nastavením: rám se ukáže až ve chvíli, kdy v něm okno opravdu je (jinak problikne stránka zpěvníku),
       // a po zavření se nejdřív schová rám a teprve potom rám vrátí stránku
-      if(d.zpModal===true){if(location.hash==='#settings')setPeek(true);return;}
-      if(d.zpModal===false){setPeek(false);setTimeout(()=>send({zpPeek:false}),120);return;}
+      // okno v rámu: okolí (záhlaví, panel, lišta) je inert, Tab neuteče ven, fokus jde do okna; po zavření zpět na tlačítko
+      if(d.zpModal===true){clearTimeout(peekT.current);setFmodal(true);if(location.hash==='#settings'){setPeek(true);send({zpPeek:true});}try{frame.current?.contentWindow?.focus();}catch{}return;}
+      if(d.zpModal===false){setFmodal(false);setPeek(false);clearTimeout(peekT.current);peekT.current=setTimeout(()=>send({zpPeek:false}),120);
+        const b=lastBtn.current;lastBtn.current=null;if(b&&b.isConnected)setTimeout(()=>{try{b.focus({preventScroll:true});}catch{}},0);return;}
+      if(typeof d.zpSong==='boolean'){if(d.zpSong&&!history.state?.zpSong)history.pushState({zpSong:1},'',location.href);return;}
       if(typeof d.zpView==='string'){const v=d.zpView;childView.current=v;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;location.hash=v;}};
     addEventListener('message',f);return()=>removeEventListener('message',f);},[]);
   useEffect(()=>{setMore(false);if(!inFrame)return;// rámeček už ukazuje tuhle záložku (změnu poslal on) → neposílat zpět; porovnává se skutečná záložka, ne jednorázový příznak
@@ -119,10 +122,21 @@ export default function App(){
   useEffect(()=>{const f=e=>{if(e.target.closest?.('[aria-expanded][title],[data-toggle]'))return;send({zpCloseModals:1});};document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f);},[]);
   // Akce z panelu a záhlaví: okna a hledání patří stránkám v rámu, z Nastavení se nejdřív vrátí na poslední stránku.
   // v Nastavení se okno (Verze, Data, Kalendář) ukáže přímo nad Nastavením – stránka zpěvníku zůstane skrytá a po zavření jsi pořád v Nastavení
-  function act(m){if(m.theme){if(SINGLE.includes(look.skin))return;setLook({theme:look.theme==='dark'?'light':'dark'});return;}
+  function act(m){if(m.theme){if(SINGLE.includes(look.skin))return;setLook({theme:look.theme==='dark'?'light':'dark'});if(inFrame)setTimeout(()=>{try{frame.current?.contentWindow?.focus();}catch{}},0);return;}
+    if(m.zpOpen)lastBtn.current=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
     if(!inFrame&&m.zpOpen){send({...m,peek:1});return;}
     if(!inFrame)location.hash=lastFrame.current;send(m);}
-  useEffect(()=>{if(inFrame&&peek){setPeek(false);send({zpPeek:false});}},[inFrame]);
+  // přechod mezi Nastavením a stránkami (i gestem Zpět/Vpřed): otevřené okno zavřít, ať neuteče nad jinou záložku
+  const firstIn=useRef(true);
+  useEffect(()=>{if(firstIn.current){firstIn.current=false;return;}send({zpCloseModals:1});if(peek){setPeek(false);send({zpPeek:false});}},[inFrame]);
+  // Esc v rozhraní zavře okno v rámu
+  useEffect(()=>{const f=e=>{if(e.key==='Escape'&&fmodal)send({zpCloseModals:1});};addEventListener('keydown',f);return()=>removeEventListener('keydown',f);},[fmodal]);
+  // Tab nesmí z okna utéct do záhlaví a panelu: fokus získaný klávesnicí se vrátí do okna (myší jdou tlačítka dál použít – druhý klik okno zavře)
+  useEffect(()=>{if(!fmodal)return;let ptr=false;const pd=()=>{ptr=true;setTimeout(()=>ptr=false,400);};
+    const fi=e=>{if(ptr||e.target===frame.current)return;try{frame.current?.contentWindow?.focus();send({zpFocusModal:1});}catch{}};
+    document.addEventListener('pointerdown',pd,true);document.addEventListener('focusin',fi);return()=>{document.removeEventListener('pointerdown',pd,true);document.removeEventListener('focusin',fi);};},[fmodal]);
+  // gesto Zpět z otevřené písně: zpět na seznam (ne o záložku dřív)
+  useEffect(()=>{const f=e=>{if(!e.state?.zpSong)send({zpBack:1});};addEventListener('popstate',f);return()=>removeEventListener('popstate',f);},[]);
 
   const date=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'}),time=now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
   return <div className="relative h-dvh overflow-hidden" style={{'--frame-left':railOff?'12px':'84px'}}>
@@ -143,7 +157,7 @@ export default function App(){
     <span aria-hidden="true" className={`pointer-events-none fixed bottom-6 right-10 z-0 hidden rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-medium text-accent/70 transition-opacity duration-300 lg:block ${focus?'opacity-0':''}`}>PatiSoft 2026</span>
     <Rail hide={focus} off={railOff} act={act} theme={look.theme} ver={info?.ver} single={SINGLE.includes(look.skin)}/>
     {/* tlačítko uprostřed: schová panel (obsah se roztáhne) a zase ho vysune */}
-    <button type="button" onClick={()=>setRailOff(!railOff)} aria-label={railOff?'Ukázat panel':'Schovat panel'} title={railOff?'Ukázat panel':'Schovat panel'}
+    <button type="button" onClick={e=>{setRailOff(!railOff);if(e.detail>0)setTimeout(()=>{try{frame.current?.contentWindow?.focus();}catch{}},0);}} aria-label={railOff?'Ukázat panel':'Schovat panel'} title={railOff?'Ukázat panel':'Schovat panel'}
       className={`group fixed top-1/2 z-40 hidden h-[68px] w-[18px] -translate-y-1/2 text-muted transition-[left,color,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:text-accent lg:block ${focus?GONE:''}`} style={{left:`calc(var(--frame-left) - 1px)`}}>
       {/* záliv v okraji rámu: okraj se kolem tlačítka plynule vtáhne dovnitř */}
       <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 18 68" aria-hidden="true">
@@ -160,7 +174,7 @@ export default function App(){
         {!focus&&!peek&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
           className="shrink-0 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}</motion.h1></AnimatePresence>}
         <iframe ref={frame} title="Patisův zpěvník" src="../index.html?embed" allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe min-h-0 flex-1"/></div></main>
-    {!inFrame&&<main className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3">
+    {!inFrame&&<main inert={fmodal} className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3">
       <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-2 lg:px-6"><motion.div initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.28,ease:EASE}}>
         <Settings look={look} setLook={setLook} send={act} info={info}/></motion.div></div></main>}
     <nav inert={focus} className={`fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-head pb-[env(safe-area-inset-bottom)] transition-opacity duration-300 lg:hidden${focus?GONE:''}`} aria-label="Hlavní menu">
@@ -169,7 +183,7 @@ export default function App(){
       <button onClick={()=>setMore(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${['tuner','metro','settings'].includes(view)?'text-accent':'text-muted'}`}><Ico n="more"/>Více</button>
     </nav>
     <AnimatePresence>{more&&<motion.div className="fixed inset-0 z-40 flex items-end bg-black/60 lg:hidden" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setMore(false)}>
-      <motion.div role="dialog" aria-label="Další záložky" className="w-full rounded-t-3xl border-t border-line bg-sheet p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} transition={{type:'spring',stiffness:320,damping:32}} onClick={e=>e.stopPropagation()}>
+      <motion.div role="dialog" aria-modal="true" aria-label="Další záložky" tabIndex={-1} ref={el=>el&&!el.contains(document.activeElement)&&el.focus({preventScroll:true})} onKeyDown={e=>{if(e.key==='Escape')setMore(false);}} className="max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl border-t border-line bg-sheet p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} transition={{type:'spring',stiffness:320,damping:32}} onClick={e=>e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-track"/><div className="grid grid-cols-3 gap-2">
           {ALL.map(i=><a key={i.v} href={'#'+i.v} onClick={()=>setMore(false)} className={`flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium ${i.v===view?'bg-accent/15 text-ink ring-1 ring-inset ring-accent/50':'bg-field'}`}><Ico n={i.icon} className="h-6 w-6 text-accent"/>{i.label}</a>)}
           {[['search','Hledat',{zpSearch:1}],['plus','Nová písnička',{zpNew:1}],['link','Z odkazu',{zpLink:1}],['data','Data a záloha',{zpOpen:'data'}],['cal','Kalendář',{zpOpen:'cal'}],['info',`Verze ${info?.ver||''}`,{zpOpen:'ver'}],[look.theme==='dark'?'sun':'moon',look.theme==='dark'?'Světlý vzhled':'Tmavý vzhled',{theme:1}]].map(([ic,l,m])=>

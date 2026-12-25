@@ -5,8 +5,10 @@ import {uiSound,play} from './uisound.js';
 
 // Přepínač se zvýrazněním, které plynule přejede na zvolenou možnost.
 function Choice({id,value,options,onChange}){
-  return <div className="inline-flex max-w-full flex-wrap rounded-xl border border-line bg-field p-1" role="radiogroup">{options.map(o=><button key={o.v} role="radio" aria-checked={value===o.v} onClick={()=>onChange(o.v)} className={`relative flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-300 ${value===o.v?'on-a':'text-muted hover:text-ink'}`}>
-    {value===o.v&&<motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-gradient-to-b from-a1 to-a2 shadow-[0_6px_16px_rgb(var(--c2)/.35)]" transition={{type:'spring',stiffness:380,damping:32}}/>}
+  // šipky přepínají volby (jako u běžné skupiny přepínačů)
+  const key=e=>{const i=options.findIndex(o=>o.v===value);const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();const el=e.currentTarget,n=options[(i+d+options.length)%options.length];onChange(n.v);setTimeout(()=>el?.querySelector('[aria-checked=true]')?.focus(),0);};
+  return <div onKeyDown={key} className="inline-flex max-w-full flex-wrap rounded-xl border border-line bg-field p-1" role="radiogroup">{options.map(o=><button key={o.v} role="radio" aria-checked={value===o.v} onClick={()=>onChange(o.v)} className={`relative flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-300 ${value===o.v?(o.v==='off'?'text-ink':'on-a'):'text-muted hover:text-ink'}`}>
+    {value===o.v&&<motion.span layoutId={id} className={`absolute inset-0 rounded-lg ${o.v==='off'?'bg-track ring-1 ring-inset ring-line':'bg-gradient-to-b from-a1 to-a2 shadow-[0_6px_16px_rgb(var(--c2)/.35)]'}`} transition={{type:'spring',stiffness:380,damping:32}}/>}
     <span className="relative flex items-center gap-2">{o.icon&&<Ico n={o.icon} className="h-4 w-4"/>}{o.label}</span></button>)}</div>;
 }
 const Card=({icon,title,sub,children})=><section className="glass min-w-0 rounded-2xl p-4 lg:p-5"><h2 className="flex items-center gap-2.5 text-sm font-medium"><Ico n={icon} className="h-5 w-5 text-accent"/>{title}</h2><p className="mb-3 mt-1 text-[12.5px] text-muted">{sub}</p>{children}</section>;
@@ -33,7 +35,7 @@ export default function Settings({look,setLook,send,info}){
     <h1 className="text-xl font-medium tracking-tight">Nastavení</h1><p className="mb-5 mt-1 text-[13px] text-muted">Vzhled, zvuky a data zpěvníku na jednom místě.</p>
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <Card icon={look.theme==='dark'?'moon':'sun'} title="Vzhled" sub="Tmavý nebo světlý režim. Platí pro celou aplikaci na tomto zařízení.">
-        <div className={SINGLE.includes(look.skin)?'pointer-events-none opacity-40':''} aria-disabled={SINGLE.includes(look.skin)}><Choice id="set-theme" value={look.theme} onChange={v=>setLook({theme:v})} options={[{v:'dark',label:'Tmavý',icon:'moon'},{v:'light',label:'Světlý',icon:'sun'}]}/></div>
+        <div className={SINGLE.includes(look.skin)?'pointer-events-none opacity-40':''} aria-disabled={SINGLE.includes(look.skin)} inert={SINGLE.includes(look.skin)}><Choice id="set-theme" value={look.theme} onChange={v=>setLook({theme:v})} options={[{v:'dark',label:'Tmavý',icon:'moon'},{v:'light',label:'Světlý',icon:'sun'}]}/></div>
         {SINGLE.includes(look.skin)&&<p className="mt-2 text-[12.5px] text-muted">Vzhled stránek „{SKINS.find(x=>x.id===look.skin)?.name}“ má jen jednu podobu, tmavý a světlý režim na něj nepůsobí. Přepnout jde u vzhledů PatiSoft, Táborák, Původní, Moderní a Barevný.</p>}</Card>
       <Card icon="palette" title="Barevný motiv" sub="Barva zvýraznění, tlačítek a záře na pozadí.">
         <div className="flex flex-wrap gap-2" role="radiogroup">{COLORS.map(([k,cs,rgb])=><button key={k} role="radio" aria-checked={look.color===k} onClick={()=>setLook({color:k})} className={`relative flex min-h-[44px] items-center gap-2.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors duration-300 ${look.color===k?'border-transparent text-ink':'border-line text-muted hover:text-ink'}`}>
@@ -59,7 +61,7 @@ export default function Settings({look,setLook,send,info}){
           <div className="flex flex-wrap items-center gap-2"><span className="w-20 shrink-0 text-sm font-semibold text-muted">Vyzkoušet</span>
             {[['hover','Najetí'],['press','Stisk'],['nav','Záložka'],['clock','Hodiny'],['toggle','Přepínač']].map(([k,l])=><button key={k} type="button" onClick={()=>play(k,true)} className="min-h-[44px] rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-track hover:text-ink">{l}</button>)}</div>
         </div></Card>
-      <Card icon="data" title="Data a záloha" sub="Písně, zpěvníky a nastavení zůstávají v tomto prohlížeči. Zálohu si můžete stáhnout nebo dát na GitHub.">
+      <Card icon="data" title="Data a záloha" sub="Písně, zpěvníky a nastavení zůstávají v tomto prohlížeči. Zálohu si můžeš stáhnout nebo dát na GitHub.">
         <div className="flex flex-wrap gap-2"><button className={btn} onClick={()=>send({zpOpen:'data'})}><Ico n="data" className="h-4 w-4"/>Otevřít data a zálohu</button></div></Card>
       <Card icon="info" title="O aplikaci" sub={`Patisův zpěvník – Písničky pro radost. Verze ${info?.ver||'…'}${info?.date?' z '+info.date:''}.`}>
         <div className="flex flex-wrap gap-2"><button className={btn} onClick={()=>send({zpOpen:'ver'})}><Ico n="info" className="h-4 w-4"/>Co je nového</button>

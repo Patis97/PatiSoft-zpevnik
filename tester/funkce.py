@@ -209,7 +209,7 @@ def t_nova(t):
     pred = t.out_text(); t.page.reload(); t.page.wait_for_timeout(900); t.hledej('Zkusebni pisen'); t.f.locator('#songs button[data-k]').first.click(); t.page.wait_for_timeout(500)
     ma(t.out_text() == pred, 'po obnovení se text písně změnil')
     # smazání (dva kliky)
-    t.klik('#delBtn'); ma('Opravdu' in t.f.locator('#delBtn').inner_text(), 'chybí potvrzení smazání'); t.klik('#delBtn'); t.page.wait_for_timeout(600)
+    t.klik('#delBtn'); ma('Opravdu' in t.f.locator('#delBtn').inner_text(), 'chybí potvrzení smazání'); t.page.wait_for_timeout(600); t.klik('#delBtn')   # dvojklik se nepočítá – potvrzení až po 0,5 s; t.page.wait_for_timeout(600)
     ma(len(t.hledej('Zkusebni pisen')) == 0, 'píseň se nesmazala'); return 'přidat, upravit, uložit beze změny, smazat'
 
 @test(26, 27)
@@ -228,7 +228,7 @@ def t_import(t):
 
 @test(31)
 def t_kos(t):
-    t.nova_pisen(nazev='Kosova zkouska'); t.klik('#delBtn'); t.klik('#delBtn'); t.page.wait_for_timeout(500)
+    t.nova_pisen(nazev='Kosova zkouska'); t.klik('#delBtn'); t.page.wait_for_timeout(600); t.klik('#delBtn'); t.page.wait_for_timeout(500)
     t.tab('songs')
     if not t.f.locator('#trashBtn').is_visible():
         t.f.locator('#trashBtn').evaluate('e => e.click()'); poznamka = ' (tlačítko Koš ve Skladbách není vidět, otevřeno přímo)'
@@ -247,7 +247,7 @@ def t_zpevniky(t):
     t.klik('#pickBtn'); ma(t.f.locator('#pickModal').is_visible(), 'okno Přidat ze Skladeb se neotevřelo')
     t.f.locator('#pickModal input[type=checkbox]').nth(0).check(); t.f.locator('#pickModal input[type=checkbox]').nth(1).check(); t.klik('#pickGo'); t.page.wait_for_timeout(500)
     n = t.f.locator('#songs button[data-k]').count(); ma(n == 2, f've zpěvníku je {n} písní místo 2')
-    t.f.locator('#songs button[data-k]').first.click(); t.page.wait_for_timeout(400); t.klik('#rmList'); t.klik('#rmList'); t.page.wait_for_timeout(400)  # na dva kliky
+    t.f.locator('#songs button[data-k]').first.click(); t.page.wait_for_timeout(400); t.klik('#rmList'); t.page.wait_for_timeout(600); t.klik('#rmList'); t.page.wait_for_timeout(400)  # na dva kliky
     t.tab('books'); t.f.locator('#bookCards').get_by_text('Test zpevnik').first.click(); t.page.wait_for_timeout(400)
     ma(t.f.locator('#songs button[data-k]').count() == 1, 'Odebrat ze zpěvníku nefunguje')
     return 'vytvořit, otevřít, přidat ze Skladeb, odebrat'
@@ -259,7 +259,7 @@ def t_smazat_zpevnik(t):
     n_skladeb = int(t.f.locator('#navSongs').inner_text() or 0)
     t.klik('#cfgBtn'); t.page.wait_for_timeout(300)
     b = t.f.locator('#cfRemove')
-    ma(b.count() and b.is_visible(), 'tlačítko Smazat zpěvník nevidím'); b.click(); t.page.wait_for_timeout(300)
+    ma(b.count() and b.is_visible(), 'tlačítko Smazat zpěvník nevidím'); b.click(); t.page.wait_for_timeout(600)
     if b.is_visible(): b.click(); t.page.wait_for_timeout(400)
     t.page.keyboard.press('Escape'); t.tab('books')
     ma('Smazat mne' not in t.f.locator('[data-sec=books]').inner_text(), 'zpěvník se nesmazal')
