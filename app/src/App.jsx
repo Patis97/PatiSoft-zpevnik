@@ -88,7 +88,7 @@ export default function App(){
 
   // Zprávy z rámu: přepnutí záložky, režim soustředění, počty písní a verze.
   useEffect(()=>{const f=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
-      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:16});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){fromChild.current=true;location.replace('#'+d.view);}try{attachSounds(frame.current.contentDocument);}catch{}return;}
+      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){fromChild.current=true;location.replace('#'+d.view);}try{attachSounds(frame.current.contentDocument);}catch{}return;}
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
       if(typeof d.zpView==='string'){const v=d.zpView;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;fromChild.current=true;location.hash=v;}};
@@ -121,8 +121,11 @@ export default function App(){
     <Rail hide={focus} act={act} theme={look.theme} ver={info?.ver}/>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[84px] lg:right-3'}`}>
-      <div className={`h-full overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
-        <iframe ref={frame} title="Patisův zpěvník" src="../index.html?embed" allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe"/></div></main>
+      <div className={`flex h-full flex-col overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
+        {/* název záložky nahoře v rámu */}
+        {!focus&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
+          className="shrink-0 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}</motion.h1></AnimatePresence>}
+        <iframe ref={frame} title="Patisův zpěvník" src="../index.html?embed" allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe min-h-0 flex-1"/></div></main>
     {!inFrame&&<main className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[84px] lg:right-3">
       <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-2 lg:px-6"><motion.div initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.28,ease:EASE}}>
         <Settings look={look} setLook={setLook} send={act} info={info}/></motion.div></div></main>}
