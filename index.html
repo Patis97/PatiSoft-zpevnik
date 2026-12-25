@@ -665,7 +665,7 @@ body.newsong :is(.shead .tools,.mtr,.auto,#fabPlay,#snavTop){display:none!import
 @media(prefers-reduced-motion:reduce){.metpill i{animation:none}}
 #strBtns button.hear{background:var(--red);color:var(--on-a,#fff);border-color:var(--red)}
 .totop{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 10px 24px -10px #000a;cursor:pointer;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
-.totop.on{opacity:.92;transform:none}.totop:hover{opacity:1;color:var(--red)}.totop[hidden]{display:none}
+.totop.on{opacity:.92;transform:none}.totop.slim{width:var(--sz);height:var(--sz)}.totop.slim svg{width:16px;height:16px}.totop:hover{opacity:1;color:var(--red)}.totop[hidden]{display:none}
 @media(max-width:760px){.totop{right:16px;bottom:calc(var(--tabh,0px) + 16px + env(safe-area-inset-bottom))}}
 @media(max-width:760px){body.songOpen .totop{bottom:calc(var(--tabh,0px) + 84px + env(safe-area-inset-bottom))}}   /* nad plovoucím ▶ */
 @media(prefers-reduced-motion:reduce){.totop{transition:none}}
@@ -3301,7 +3301,13 @@ setTopH();addEventListener('resize',setTopH);
 {const b=document.createElement('button');b.id='toTop';b.className='totop np';b.title='Nahoru';b.setAttribute('aria-label','Nahoru na začátek stránky');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';b.hidden=true;document.body.appendChild(b);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  b.onclick=()=>{window.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});const o=$('#out');if(o&&o.scrollTop)o.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'})};
- let t=0;const upd=()=>{t=0;const y=Math.max(scrollY,($('#out')&&!$('#songView').hidden?$('#out').scrollTop:0));const show=y>500&&$('#focus').hidden&&!running;if(b.hidden===show){b.hidden=!show;requestAnimationFrame(()=>b.classList.toggle('on',show))}};
+ let t=0;const upd=()=>{t=0;const y=Math.max(scrollY,($('#out')&&!$('#songView').hidden?$('#out').scrollTop:0));const show=y>500&&$('#focus').hidden&&!running;if(b.hidden===show){b.hidden=!show;requestAnimationFrame(()=>b.classList.toggle('on',show))}if(show)place()};
+ // s pravým panelem (Nejhranější, Kapodastr) sedí šipka v mezeře vpravo od panelu, zarovnaná s jeho spodkem – nepřekrývá posuvník panelu ani stránky
+ const place=()=>{const q=[...document.querySelectorAll('.quick,.capo')].find(e=>e.offsetParent&&getComputedStyle(e).position==='sticky');
+   const cw=document.documentElement.clientWidth;b.classList.remove('slim');b.style.right=b.style.bottom='';
+   if(!q||matchMedia('(max-width:760px)').matches)return;const r=q.getBoundingClientRect(),gap=cw-r.right;
+   if(gap>=24){const sz=Math.max(22,Math.min(36,gap-4));b.classList.add('slim');b.style.setProperty('--sz',sz+'px');b.style.right=(cw-r.right-sz-Math.max(2,(Math.min(gap,48)-sz)/2))+'px';b.style.bottom=Math.max(8,innerHeight-r.bottom)+'px'}};
+ addEventListener('resize',()=>{if(!b.hidden)place()});
  addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(upd)},{passive:true});document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='out'&&!t)t=requestAnimationFrame(upd)},{capture:true,passive:true});}
 // ---------- potvrzení druhým klikem: dvojklik nesmí potvrdit (Smazat, Uložit přes existující, Odebrat, Smazat zpěvník) ----------
 new MutationObserver(ms=>{for(const m of ms)if(m.target.dataset&&m.target.dataset.ok!==undefined)m.target._okAt=Date.now()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-ok']});
@@ -3354,7 +3360,7 @@ let started=false;   // rám nesmí přepnout záložku, dokud start nedoběhne 
   for(const b of books)if(b.name==='Knihovna'){b.name='Skladby';saveBooks()}   // jednotný název všude
   book=srcBook();
   if(st.all||!lists.length)await activateAll();else await activate(st.list&&listById(st.list)?st.list:lists[0].id);
-  const t=location.hash==='#prijem'?'books':'home';if(VIEW0)$(`#nav [data-t="${VIEW0}"]`).click();else setTab(t);
+  const t=location.hash==='#prijem'?'books':'home';if(VIEW0){setTab(VIEW0==='songs'||VIEW0==='books'?'books':VIEW0);$(`#nav [data-t="${VIEW0}"]`).click()}else setTab(t);   // setTab vždy – nav klik na tutéž záložku by schované části neukázal
   if(t==='books'&&st.cur&&st.curOpen){const [bid,...f]=st.cur.split('|');openSong(bid,f.join('|'))}
   started=true;
 })().catch(()=>{started=true});
