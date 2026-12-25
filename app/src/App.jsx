@@ -32,8 +32,8 @@ function Tabs({view}){
 }
 
 // Tlačítko panelu – definované mimo panel, aby se při ukázání popisku neměnilo (jinak by se klik ztratil).
-function RailBtn({icon,label,onClick,children}){
-  return <button type="button" aria-label={label} onClick={onClick} className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-track hover:text-ink">{children||<Ico n={icon} className="h-[18px] w-[18px]"/>}</button>;
+function RailBtn({icon,label,onClick,children,toggle}){
+  return <button type="button" data-toggle={toggle?'':undefined} aria-label={label} onClick={onClick} className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-track hover:text-ink">{children||<Ico n={icon} className="h-[18px] w-[18px]"/>}</button>;
 }
 // Slunce a měsíc: při přepnutí se jedno plynule otočí a zmenší, druhé vyjede a rozsvítí.
 function ThemeIco({theme}){
@@ -52,12 +52,12 @@ function Rail({hide,off,act,theme,ver,single}){
     inert={hide||off} className={`glass fixed bottom-3 left-3 top-[var(--rail-top)] z-30 hidden w-[60px] flex-col items-center gap-1.5 rounded-[30px] py-3 transition-[opacity,transform] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:flex${hide?GONE:''}${off?' pointer-events-none -translate-x-[84px] opacity-0':''}`}>
     <RailBtn icon="search" label="Hledat písničku" onClick={()=>act({zpSearch:1})}/>
     <RailBtn icon="plus" label="Nová písnička" onClick={()=>act({zpNew:1})}/>
-    <RailBtn icon="link" label="Písnička z odkazu" onClick={()=>act({zpLink:1})}/>
+    <RailBtn icon="link" label="Písnička z odkazu" toggle onClick={()=>act({zpLink:1})}/>
     <span className="mt-auto"/>
-    <RailBtn icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/>
+    <RailBtn icon="data" label="Data a záloha" toggle onClick={()=>act({zpOpen:'data'})}/>
     <RailBtn label={single?'Tento vzhled stránek má jen jednu podobu':theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>single?play('press'):act({theme:1})}><span className={single?'opacity-40':''}><ThemeIco theme={theme}/></span></RailBtn>
     {/* lesklé P z loga a verze – klik ukáže, co je nového */}
-    <button type="button" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex w-[48px] flex-col items-center justify-center gap-1.5 rounded-2xl pb-1.5 pt-2 text-center transition-colors hover:bg-track">
+    <button type="button" data-toggle="" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex w-[48px] flex-col items-center justify-center gap-1.5 rounded-2xl pb-1.5 pt-2 text-center transition-colors hover:bg-track">
       <span className="block h-8 w-8 translate-x-[3px]" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
       <span className="text-[13px] font-bold tabular-nums leading-none text-muted">{ver||''}</span>
       <span className="text-[10px] leading-none text-dim" title="© PatiSoft 2026">©</span></button>
@@ -111,7 +111,8 @@ export default function App(){
   useEffect(()=>{const f=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1)||'home';if(v===(location.hash.slice(1)||'home')&&v!=='settings')send({zpGo:v});};
     document.addEventListener('click',f);return()=>document.removeEventListener('click',f);},[]);
   // Klik kamkoli do rozhraní mimo okno (záhlaví, panel, okraje) zavře otevřené okno ve stránce – jako klik vedle okna.
-  useEffect(()=>{const f=e=>{if(e.target.closest?.('[aria-expanded][title]'))return;send({zpCloseModals:1});};document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f);},[]);
+  // tlačítka, která okno otevírají i zavírají ([data-toggle]), si ho řeší sama – klik vedle okna ho nezavře dřív, než ho tlačítko přepne
+  useEffect(()=>{const f=e=>{if(e.target.closest?.('[aria-expanded][title],[data-toggle]'))return;send({zpCloseModals:1});};document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f);},[]);
   // Akce z panelu a záhlaví: okna a hledání patří stránkám v rámu, z Nastavení se nejdřív vrátí na poslední stránku.
   function act(m){if(m.theme){if(SINGLE.includes(look.skin))return;setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
 

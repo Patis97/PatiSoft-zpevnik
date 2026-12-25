@@ -3200,8 +3200,13 @@ if(EMBED){
   const onMsg=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
     if((d.zpGo||d.zpSearch||d.zpNew||d.zpLink)&&(!lists||!books||!started)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
     if(d.zpGo){const b=$(`#nav [data-t=${d.zpGo}]`);if(b&&navOf()!==d.zpGo)b.click();else if(b&&d.zpGo!=='home'&&!$('#songView').hidden)b.click()}
-    if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal'){const m=$('#calModal');if(m.hidden)openCal();else closeModal(m)}if(d.zpOpen==='ver')openVer();
+    // druhý klik na stejné tlačítko okno zavře (dřív se otevřelo znovu)
+    if(d.zpOpen){const id={data:'dataModal',skin:'skinModal',cal:'calModal',ver:'verModal'}[d.zpOpen],m=id&&$('#'+id);
+      if(m&&!m.hidden)closeModal(m);
+      else{document.querySelectorAll('.modal:not([hidden])').forEach(x=>{if(x.id!=='ghModal'&&x.id!=='unsavedModal')closeModal(x)});
+        if(d.zpOpen==='data')openModal('dataModal');if(d.zpOpen==='skin')openModal('skinModal');if(d.zpOpen==='cal')openCal();if(d.zpOpen==='ver')openVer()}}
     if(d.zpSearch){if(navOf()!=='songs'||!$('#songView').hidden)$('#nav [data-t=songs]').click();setTimeout(()=>{const f=$('#filter');f.focus();f.select()},80)}
+    if(d.zpLink&&!$('#linkModal').hidden){closeModal($('#linkModal'));return}   // druhý klik zavře
     if(d.zpLink)guard(()=>{if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#linkBtn').click(),80)});
     if(d.zpNew)guard(()=>{if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#newSong').click(),80)});
     if(d.zpLook){const L=d.zpLook,r=document.documentElement;st.skin=L.skin;st.theme=L.theme;save();applySkin();applyTheme();
