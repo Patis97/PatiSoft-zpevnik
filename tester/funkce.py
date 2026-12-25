@@ -246,7 +246,7 @@ def t_zpevniky(t):
     t.klik('#pickBtn'); ma(t.f.locator('#pickModal').is_visible(), 'okno Přidat ze Skladeb se neotevřelo')
     t.f.locator('#pickModal input[type=checkbox]').nth(0).check(); t.f.locator('#pickModal input[type=checkbox]').nth(1).check(); t.klik('#pickGo'); t.page.wait_for_timeout(500)
     n = t.f.locator('#songs button[data-k]').count(); ma(n == 2, f've zpěvníku je {n} písní místo 2')
-    t.f.locator('#songs button[data-k]').first.click(); t.page.wait_for_timeout(400); t.klik('#rmList'); t.page.wait_for_timeout(400)
+    t.f.locator('#songs button[data-k]').first.click(); t.page.wait_for_timeout(400); t.klik('#rmList'); t.klik('#rmList'); t.page.wait_for_timeout(400)  # na dva kliky
     t.tab('books'); t.f.locator('#bookCards').get_by_text('Test zpevnik').first.click(); t.page.wait_for_timeout(400)
     ma(t.f.locator('#songs button[data-k]').count() == 1, 'Odebrat ze zpěvníku nefunguje')
     return 'vytvořit, otevřít, přidat ze Skladeb, odebrat'
@@ -398,7 +398,8 @@ def t_pamet(t):
 def t_focus(t):
     t.prvni_pisen(); t.klik('#focusBtn'); ma(t.f.locator('#focus').is_visible(), 'soustředění se neotevřelo')
     ma(re.search(r'\d:\d\d', t.f.locator('#fClock').inner_text() or ''), 'v soustředění chybí hodiny')
-    for b in ('#fFsP', '#fCols', '#fHide', '#fHide', '#fNextS', '#fPrevS'): t.klik(b)
+    for b in ('#fCols', '#fHide', '#fHide', '#fNextS', '#fPrevS'): t.klik(b)
+    if t.f.locator('#fFsP').is_visible(): t.klik('#fFsP')   # A+ jen při jednom sloupci
     t.klik('#fPlay'); t.page.wait_for_timeout(400)
     if t.f.locator('#fSpP').is_visible(): t.klik('#fSpP')
     t.klik('#fPlay')

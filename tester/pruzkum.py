@@ -36,6 +36,9 @@ def pruzkumnik(app, out, h=None):
         if scr != 'song' and scr not in tabs: continue
         def jdi():
             f.evaluate("() => document.querySelectorAll('.modal:not([hidden])').forEach(m => m.hidden = true)")
+            if f.locator('#focus').is_visible(): p.keyboard.press('Escape'); p.wait_for_timeout(300)
+            if f.locator('#editBox').is_visible() and f.locator('#eCancel').is_visible(): f.locator('#eCancel').click(); p.wait_for_timeout(200)
+            if f.locator('#unsavedModal').is_visible(): f.locator('#unsDrop').click(); p.wait_for_timeout(200)
             if scr == 'song':
                 f.locator('#nav [data-t=songs]').evaluate('e => e.click()'); p.wait_for_timeout(300)
                 f.locator('#songs button[data-k]').first.click(); p.wait_for_timeout(500)
@@ -86,6 +89,8 @@ def zlobil(app, out, h=None, n=160, seed=7):
     p.on('dialog', lambda d: d.dismiss())
     for i in range(n):
         if h: h.nastav(f'zlobil akce {i}')
+        if not p.url.startswith(app.server.url):   # Zpět mimo aplikaci (about:blank) – vrátit se do aplikace
+            p.goto(app.server.url + 'index.html'); p.wait_for_timeout(700)
         f = ramec(p); akce = rnd.choice(['klik', 'klik', 'klik', 'dvojklik', 'pis', 'zpet', 'vpred', 'obnov', 'prepni', 'velikost', 'klavesa', 'posun'])
         k0 = len(app.konzole); popis = akce
         try:
@@ -101,7 +106,9 @@ def zlobil(app, out, h=None, n=160, seed=7):
                 if pole.count():
                     x = pole.nth(rnd.randrange(pole.count())); t = rnd.choice(NESMYSLY); popis += f' {len(t)} znaků „{t[:20]}“'
                     x.fill(t, timeout=1500); x.press('Enter')
-            elif akce == 'zpet': p.go_back(timeout=3000)
+            elif akce == 'zpet':
+                p.go_back(timeout=3000)
+                if not p.url.startswith(app.server.url): popis += ' (mimo aplikaci, návrat)'
             elif akce == 'vpred': p.go_forward(timeout=3000)
             elif akce == 'obnov': p.reload(); p.wait_for_timeout(700)
             elif akce == 'prepni':
@@ -151,10 +158,10 @@ def galerie(app, out, h=None):
             ctx.add_init_script("try{const L=JSON.parse(localStorage.getItem('zp-look')||'{}');L.theme='light';localStorage.setItem('zp-look',JSON.stringify(L))}catch(e){}")
         p = app.sleduj(ctx.new_page()); p.goto(app.server.url + 'index.html'); p.wait_for_timeout(800); nacti_zalohu(p)
         f = ramec(p)
-        if rezim == 'svetly':
-            f.evaluate("() => { const b = [...document.querySelectorAll('#themeSeg button,[data-theme-btn]')]; }")
-            p.evaluate("() => { const k = JSON.parse(localStorage.getItem('kapo-v2') || '{}'); k.theme = 'light'; localStorage.setItem('kapo-v2', JSON.stringify(k)); }")
-            p.reload(); p.wait_for_timeout(900); f = ramec(p)
+        if rezim == 'svetly':   # světlý vzhled přes okno Vzhled (jako uživatel)
+            try:
+                f.locator('#skinBtn').click(); p.wait_for_timeout(300); f.locator('#theme [data-v=light]').click(); p.wait_for_timeout(300); p.keyboard.press('Escape')
+            except Exception: pass
         for verze in ('index.html', 'novy/'):
             if verze == 'novy/': p.goto(app.server.url + 'novy/'); p.wait_for_timeout(1300); f = ramec(p)
             tabs = [b.get_attribute('data-t') for b in f.locator('#nav [data-t]').all()]
