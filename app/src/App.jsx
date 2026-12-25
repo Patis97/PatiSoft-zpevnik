@@ -67,7 +67,7 @@ function useNow(){const [now,setNow]=useState(new Date());useEffect(()=>{const i
 export default function App(){
   const [look,setLookState]=useState(readLook);
   const frame=useRef(null),top=useRef(null),ready=useRef(false),fromChild=useRef(false),lastFrame=useRef('home');
-  const [info,setInfo]=useState(null),[focus,setFocus]=useState(false),[more,setMore]=useState(false);
+  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false);
   const send=msg=>{try{frame.current?.contentWindow?.postMessage(msg,location.origin);}catch{}};
   const hash=useHash(),cur=ALL.find(i=>i.v===hash)||ALL[0],view=cur.v,inFrame=view!=='settings';
   if(inFrame)lastFrame.current=view;
@@ -91,6 +91,7 @@ export default function App(){
       if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){fromChild.current=true;location.replace('#'+d.view);}try{attachSounds(frame.current.contentDocument);}catch{}return;}
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
+      if(typeof d.zpCal==='boolean'){setCalOpen(d.zpCal);return;}
       if(typeof d.zpView==='string'){const v=d.zpView;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;fromChild.current=true;location.hash=v;}};
     addEventListener('message',f);return()=>removeEventListener('message',f);},[]);
   useEffect(()=>{setMore(false);if(!inFrame)return;if(fromChild.current){fromChild.current=false;return;}if(ready.current)send({zpGo:view});try{frame.current?.contentWindow?.focus();}catch{}},[view]);
@@ -98,6 +99,8 @@ export default function App(){
   // Klik na záložku, na které už jsme (třeba Skladby z otevřené písně): stránka v rámu se vrátí na začátek záložky.
   useEffect(()=>{const f=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1)||'home';if(v===(location.hash.slice(1)||'home')&&v!=='settings')send({zpGo:v});};
     document.addEventListener('click',f);return()=>document.removeEventListener('click',f);},[]);
+  // Klik kamkoli do rozhraní mimo okno (záhlaví, panel, okraje) zavře otevřené okno ve stránce – jako klik vedle okna.
+  useEffect(()=>{const f=e=>{if(e.target.closest?.('[aria-expanded][title]'))return;send({zpCloseModals:1});};document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f);},[]);
   // Akce z panelu a záhlaví: okna a hledání patří stránkám v rámu, z Nastavení se nejdřív vrátí na poslední stránku.
   function act(m){if(m.theme){setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
 
@@ -110,7 +113,7 @@ export default function App(){
         <span className="pointer-events-none absolute inset-y-0 left-0 w-[min(46vw,560px)] overflow-hidden" aria-hidden="true"><LogoDots/></span>
         <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[26px] sm:h-[34px]"/></span></a>
         <div className="relative flex flex-1 justify-center"><Tabs view={view}/></div>
-        <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound="clock" title="Kalendář a poznámky" className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
+        <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound={calOpen?'none':'clock'} aria-expanded={calOpen} title={calOpen?'Zavřít kalendář':'Kalendář a poznámky'} className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
           <span className="hidden text-right leading-tight xl:block"><span className="block text-[11px] text-muted first-letter:uppercase">{date}</span>{info?.nd&&<span className="block text-[10px] text-dim">{info.nd}</span>}</span>
           <b className="text-lg font-medium tabular-nums">{time}</b><span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-b from-a1 to-a2 on-a"><Ico n="cal" className="h-4 w-4"/></span></button>
         <span className="relative hidden lg:flex lg:gap-2"><Round icon="gear" label="Nastavení" href="#settings"/></span>

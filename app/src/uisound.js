@@ -24,6 +24,7 @@ const SOUNDS = {
   press: () => { voice(420, { type: 'triangle', dur: .05, gain: .16, slide: .7 }); },          // klik při stisku
   nav: () => { voice(660, { type: 'triangle', dur: .07, gain: .1 }); voice(990, { type: 'triangle', at: .055, dur: .09, gain: .09 }); }, // přepnutí záložky
   clock: () => { voice(880, { dur: .22, gain: .09 }); voice(1320, { at: .09, dur: .3, gain: .07 }); },   // hodiny / kalendář
+  close: () => { voice(1320, { dur: .12, gain: .07 }); voice(780, { at: .07, dur: .2, gain: .08, slide: .85 }); },  // zavření (kalendář) – sestupně
   toggle: () => voice(760, { type: 'square', dur: .03, gain: .05 }),                          // přepínač, volba
 };
 
@@ -55,6 +56,7 @@ export function attachSounds(doc) {
     const t = target(e.target);
     if (!t || t.disabled) return;
     if (t.matches('[data-sound=clock]')) play('clock');
+    else if (t.matches('[data-sound=none]')) return;           // zavření kalendáře je potichu
     else if (t.matches('[role=radio],[role=tab],input[type=checkbox]')) play('toggle');
     else if (!t.matches('aside a,nav a')) play('press');   // odkazy v liště hrají zvuk přepnutí
   }, { passive: true });
