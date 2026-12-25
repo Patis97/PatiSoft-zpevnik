@@ -670,6 +670,9 @@ html.embed :is([data-sec=chords],[data-sec=tuner],[data-sec=metro])>h1,html.embe
 .calbox #noteForm{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex-wrap:nowrap}
 .calbox #noteIn{width:100%;height:44px;min-height:44px;flex:none;box-sizing:border-box}
 .calbox #noteForm .pri{width:100%;height:44px;flex:none}
+/* panel Nejhranější vpravo u Skladeb až dolů (obsah je zmenšený zoomem, proto výšku dělíme) */
+html.embed[data-skin=patisoft] .quick{top:12px;max-height:calc((100vh - 24px) / .82)}
+html[data-skin=patisoft] :is(.quick,.quick *,.arts button){font-family:Poppins,Inter,-apple-system,"Segoe UI",system-ui,sans-serif!important}
 /* Domů v novém vzhledu: bez velké karty s datem a hodinami (čas je v záhlaví), bez dlaždice otevřených písniček a bez kalendáře (je pod hodinami v záhlaví) */
 html.embed [data-sec=home] .hero,html.embed .tile:has(#sOpens),html.embed .card:has(#miniCal){display:none!important}
 html.embed [data-sec=home] .tiles{margin-top:0}
