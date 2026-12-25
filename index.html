@@ -656,6 +656,10 @@ html.embed .countdown{bottom:18px}
 html[data-skin=patisoft] :is(.card,.np.card,.tile,.hero,.daily,.bcard,.bempty,.picklist,.auto,.ozrow,.ytv,.mbox,.skin,.palette,.lpaste,.lpre,.trow,.srow,.toast,.countdown,.neck,.wf,.fside,.chead+div){border-radius:6px!important}
 html[data-skin=patisoft] :is(.pri,.sec,.tb,.play,.seg,.step,.calbtn,.skinbtn,.linkbtn,input,select,textarea,.in,.side button,.chip,.tag,[data-close]){border-radius:5px!important}
 html[data-skin=patisoft] .seg button{border-radius:4px!important}
+/* nový vzhled: menší písmo jako v záložkách záhlaví (základ asi 13 px) – obsah stránek se zmenší celý, i s odstupy */
+html.embed[data-skin=patisoft] main{zoom:.82;max-width:1700px}
+html.embed[data-skin=patisoft] .mbox{zoom:.85}
+html.embed[data-skin=patisoft] main h1{font-size:32px}
 /* Domů v novém vzhledu: bez velké karty s datem a hodinami (čas je v záhlaví), bez dlaždice otevřených písniček a bez kalendáře (je pod hodinami v záhlaví) */
 html.embed [data-sec=home] .hero,html.embed .tile:has(#sOpens),html.embed .card:has(#miniCal){display:none!important}
 html.embed [data-sec=home] .tiles{margin-top:0}
@@ -2901,8 +2905,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.66',APP_DATE='20. 12. 2026';
+const APP_VERSION='1.67',APP_DATE='20. 12. 2026';
 const CHANGES=[
+ ['1.67','25. 12. 2026','Nový vzhled: menší písmo v obsahu stránek a v Nastavení (jako záložky v záhlaví), podpis PatiSoft 2026 vpravo dole.'],
  ['1.66','25. 12. 2026','Nový vzhled: ostřejší rohy karet a tlačítek v obsahu stránek; bez řádku s nadpisem a ukazateli na záložkách.'],
  ['1.65','25. 12. 2026','Nový vzhled: Domů bez velkých hodin, dlaždice otevřených písniček a kalendáře; levý panel od záhlaví až dolů. Úvod jen s logem a raketou, kytary v pozadí, bez lišty načítání. Ikona v záložce s nápisem SONG.'],
  ['1.64','25. 12. 2026','Nové logo a ikona aplikace (značka PatiSoft: lesklé P, otevřený rámeček, ikona P SONG). Úvodní animace s raketou při otevření (kliknutím nebo Esc se přeskočí, vypnout jde v Nastavení nového vzhledu). Nový vzhled: nenápadné obrysy kytar v pozadí, tlačítka v levém panelu jdou zase kliknout a nejsou zdvojená (nastavení jen vpravo nahoře, data jen v panelu).'],
