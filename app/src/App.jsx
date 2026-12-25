@@ -5,6 +5,7 @@ import {Ico,EASE} from './ui.jsx';
 import {Logo,LogoDots} from './Logo.jsx';
 import Settings from './Settings.jsx';
 import Guitars from './Guitars.jsx';
+import pSvg from './p.svg?raw';
 import {attachSounds,play} from './uisound.js';
 
 // Záložky nahoře v záhlaví (jako přehled v CRM): obrazovky zatím běží z původní verze v rámu, Nastavení je nové.
@@ -37,7 +38,7 @@ function RailBtn({icon,label,onClick}){
 }
 // Úzký panel s ikonami vlevo: jen akce, které nejsou jinde (záložky nahoře, nastavení vpravo nahoře).
 // Popisek je na vlastní vrstvě, jen se posouvá a prolíná (žádné pruhy).
-function Rail({hide,act,theme}){
+function Rail({hide,act,theme,ver}){
   const [tip,setTip]=useState(null);
   const show=(el,kb)=>{if(!el||(kb&&!el.matches(':focus-visible'))){setTip(null);return;}const r=el.getBoundingClientRect(),l=el.getAttribute('aria-label');setTip(t=>t&&t.l===l?t:{l,x:r.right+12,y:r.top+r.height/2});};
   return <><aside inert={hide} onMouseOver={e=>show(e.target.closest('button'))} onMouseLeave={()=>setTip(null)} onFocus={e=>show(e.target.closest('button'),true)} onBlur={()=>setTip(null)} onClick={()=>setTip(null)}
@@ -47,8 +48,11 @@ function Rail({hide,act,theme}){
     <RailBtn icon="link" label="Písnička z odkazu" onClick={()=>act({zpLink:1})}/>
     <span className="mt-auto"/>
     <RailBtn icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/>
-    <RailBtn icon="info" label="Co je nového" onClick={()=>act({zpOpen:'ver'})}/>
     <RailBtn icon={theme==='dark'?'sun':'moon'} label={theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>act({theme:1})}/>
+    {/* lesklé P z loga a verze – klik ukáže, co je nového */}
+    <button type="button" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex flex-col items-center gap-1.5 rounded-2xl px-1 pb-1 pt-2 transition-colors hover:bg-track">
+      <span className="block h-7 w-7" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
+      <span className="text-[10px] font-medium tabular-nums leading-none text-dim">{ver||''}</span></button>
   </aside>
   {createPortal(<span role="tooltip" aria-hidden={!(tip&&!hide)} style={{transform:`translate3d(${tip?.x??-999}px,${tip?.y??-999}px,0) translateY(-50%)`,opacity:tip&&!hide?1:0,willChange:'transform,opacity',transition:'opacity .15s'}}
     className="pointer-events-none fixed left-0 top-0 z-50 whitespace-nowrap rounded-lg border border-line bg-sheet px-2.5 py-1.5 text-xs font-medium text-ink shadow-md">{tip?.l||''}</span>,document.body)}</>;
@@ -128,7 +132,7 @@ export default function App(){
         </div>
       </div>
     </div>
-    <Rail hide={focus} act={act} theme={look.theme}/>
+    <Rail hide={focus} act={act} theme={look.theme} ver={info?.ver}/>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[84px] lg:right-3'}`}>
       <div className={`h-full overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
