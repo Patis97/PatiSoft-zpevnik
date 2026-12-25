@@ -42,8 +42,8 @@ aside :is(a,button):focus-visible{outline:none}
 :root[data-theme=light]{--logo-word:#0b1426;--logo-studio:#9AA3AF;--dots-o:.55}
 .plogo svg{height:100%;width:auto;display:block;overflow:visible;color:var(--logo-word);--logo-konec:var(--logo-word)}
 .plogo .lgTag,.plogo .lgYr{display:none}
-.zdots{position:absolute;left:0;top:0;height:100%;width:min(46vw,560px);pointer-events:none;color:var(--ink);opacity:var(--dots-o);
-  -webkit-mask-image:linear-gradient(90deg,#000 45%,transparent);mask-image:linear-gradient(90deg,#000 45%,transparent)}
+.zdots{position:absolute;left:0;top:0;height:100%;width:100%;pointer-events:none;color:var(--ink);opacity:var(--dots-o);
+  -webkit-mask-image:linear-gradient(90deg,#000 25%,transparent 88%);mask-image:linear-gradient(90deg,#000 25%,transparent 88%)}
 .zdots svg{height:100%;width:100%}
 .zdots .d{fill:color-mix(in srgb,currentColor 16%,transparent)}
 .zdots .g{fill:rgb(var(--c1))}
@@ -56,3 +56,4 @@ aside :is(a,button):focus-visible{outline:none}
 /* kytary v pozadí: jen tenké obrysy, skoro neviditelné; vlastní vrstva bez animace */
 .guitars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;color:var(--ink);opacity:.055;transform:translateZ(0)}
 :root[data-theme=light] .guitars{opacity:.07}
+.railp{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 6px rgb(63 180 255 / .35))}
