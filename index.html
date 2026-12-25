@@ -2909,8 +2909,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.67',APP_DATE='20. 12. 2026';
+const APP_VERSION='1.68',APP_DATE='20. 12. 2026';
 const CHANGES=[
+ ['1.68','25. 12. 2026','Nový vzhled: název záložky nahoře v rámu, levý panel jde schovat tlačítkem uprostřed (obsah se roztáhne), plynulé přepnutí slunce a měsíce, kalendář celý bez posuvníku (druhý klik nebo klik vedle ho zavře), PatiSoft 2026 v pozadí, P v panelu na střed.'],
  ['1.67','25. 12. 2026','Nový vzhled: menší písmo v obsahu stránek a v Nastavení (jako záložky v záhlaví), podpis PatiSoft 2026 vpravo dole.'],
  ['1.66','25. 12. 2026','Nový vzhled: ostřejší rohy karet a tlačítek v obsahu stránek; bez řádku s nadpisem a ukazateli na záložkách.'],
  ['1.65','25. 12. 2026','Nový vzhled: Domů bez velkých hodin, dlaždice otevřených písniček a kalendáře; levý panel od záhlaví až dolů. Úvod jen s logem a raketou, kytary v pozadí, bez lišty načítání. Ikona v záložce s nápisem SONG.'],
