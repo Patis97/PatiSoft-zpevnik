@@ -15,7 +15,7 @@ function hraj(o){
   const [VX,VY,VW,VH]=LOGO.vb,[PX,PY,PW,PH]=LOGO.prvniBox,RX=LOGO.raketaX;
   const kroky=o.kroky||['Načítám písničky…','Připravuji zpěvníky…','Ladím kytaru…'],delka=o.delka||3.5,verze=o.verze||window.APP_VERSION||'';
   const wrap=document.createElement('div');
-  wrap.setAttribute('role','presentation');wrap.title='Kliknutím přeskočíš';
+  wrap.setAttribute('role','presentation');
   wrap.style.cssText='position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#000,#06080c);cursor:pointer;transition:opacity .35s;opacity:1';
   const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%';wrap.appendChild(cv);
   (document.body||document.documentElement).appendChild(wrap);
