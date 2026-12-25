@@ -77,7 +77,7 @@ export default function App(){
   const frame=useRef(null),top=useRef(null),ready=useRef(false),childView=useRef(null),lastFrame=useRef('home');
   const [railOff,setRailOffState]=useState(()=>{try{return localStorage.getItem('zp-panel')==='skryty';}catch{return false;}});
   function setRailOff(v){setRailOffState(v);try{localStorage.setItem('zp-panel',v?'skryty':'');}catch{}}
-  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false),[peek,setPeek]=useState(false),[up,setUp]=useState(false),[mainEl,setMain]=useState(null),[fmodal,setFmodal]=useState(false),peekT=useRef(0),lastBtn=useRef(null);
+  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false),[peek,setPeek]=useState(false),[frameSrc]=useState(()=>{const v=location.hash.slice(1);return '../index.html?embed'+(v&&v!=='settings'&&v!=='home'?'&view='+encodeURIComponent(v):'');}),[up,setUp]=useState(false),[mainEl,setMain]=useState(null),[fmodal,setFmodal]=useState(false),peekT=useRef(0),lastBtn=useRef(null);
   const send=msg=>{try{frame.current?.contentWindow?.postMessage(msg,location.origin);}catch{}};
   const hash=useHash(),cur=ALL.find(i=>i.v===hash)||ALL[0],view=cur.v,inFrame=view!=='settings';
   if(inFrame)lastFrame.current=view;
@@ -174,7 +174,7 @@ export default function App(){
         {/* název záložky nahoře v rámu */}
         {!focus&&!peek&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
           className="shrink-0 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}</motion.h1></AnimatePresence>}
-        <iframe ref={frame} title="Patisův zpěvník" src="../index.html?embed" allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe min-h-0 flex-1"/></div></main>
+        <iframe ref={frame} title="Patisův zpěvník" src={frameSrc} allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe min-h-0 flex-1"/></div></main>
     {!inFrame&&<main ref={setMain} onScroll={e=>setUp(e.currentTarget.scrollTop>400)} inert={fmodal} className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3">
       <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-2 lg:px-6"><motion.div initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.28,ease:EASE}}>
         <Settings look={look} setLook={setLook} send={act} info={info}/></motion.div></div></main>}
