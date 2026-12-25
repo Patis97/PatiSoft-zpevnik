@@ -9,7 +9,7 @@ function Choice({id,value,options,onChange}){
     {value===o.v&&<motion.span layoutId={id} className="absolute inset-0 rounded-lg bg-gradient-to-b from-a1 to-a2 shadow-[0_6px_16px_rgb(var(--c2)/.35)]" transition={{type:'spring',stiffness:380,damping:32}}/>}
     <span className="relative flex items-center gap-2">{o.icon&&<Ico n={o.icon} className="h-4 w-4"/>}{o.label}</span></button>)}</div>;
 }
-const Card=({icon,title,sub,children})=><section className="glass rounded-2xl p-5 lg:p-6"><h2 className="flex items-center gap-2.5 text-base font-medium"><Ico n={icon} className="h-5 w-5 text-accent"/>{title}</h2><p className="mb-4 mt-1 text-sm text-muted">{sub}</p>{children}</section>;
+const Card=({icon,title,sub,children})=><section className="glass rounded-2xl p-4 lg:p-5"><h2 className="flex items-center gap-2.5 text-sm font-medium"><Ico n={icon} className="h-5 w-5 text-accent"/>{title}</h2><p className="mb-3 mt-1 text-[12.5px] text-muted">{sub}</p>{children}</section>;
 
 export const COLORS=[['teal','Tyrkysová','51 187 207'],['blue','Modrá','59 130 246'],['orange','Oranžová','249 115 22'],['green','Neonově zelená','74 255 140'],['purple','Fialová','139 92 246'],['pink','Růžová','236 72 153']];
 // Vzhled stránek zpěvníku (písně, seznamy, akordy). PatiSoft ladí s novým rozhraním, ostatní jsou původní a nové motivy.
@@ -28,7 +28,7 @@ export default function Settings({look,setLook,send,info}){
   const [uvod,setUvod]=useState(()=>{try{return localStorage.getItem('zp-uvod')==='vyp'?'off':'on';}catch{return 'on';}}),[snd,setSnd]=useState(uiSound.on?'on':'off'),[vol,setVol]=useState(uiSound.volume);
   const btn='flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-track hover:text-ink';
   return <div className="mx-auto max-w-[780px]">
-    <h1 className="text-3xl font-medium tracking-tight">Nastavení</h1><p className="mb-6 mt-2 text-muted">Vzhled, zvuky a data zpěvníku na jednom místě.</p>
+    <h1 className="text-xl font-medium tracking-tight">Nastavení</h1><p className="mb-5 mt-1 text-[13px] text-muted">Vzhled, zvuky a data zpěvníku na jednom místě.</p>
     <div className="grid gap-4">
       <Card icon={look.theme==='dark'?'moon':'sun'} title="Vzhled" sub="Tmavý nebo světlý režim. Platí pro celou aplikaci na tomto zařízení.">
         <Choice id="set-theme" value={look.theme} onChange={v=>setLook({theme:v})} options={[{v:'dark',label:'Tmavý',icon:'moon'},{v:'light',label:'Světlý',icon:'sun'}]}/></Card>
