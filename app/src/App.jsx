@@ -6,91 +6,91 @@ import {Logo,LogoDots} from './Logo.jsx';
 import Settings from './Settings.jsx';
 import {attachSounds,play} from './uisound.js';
 
-// Záložky zpěvníku. Obrazovky zatím běží z původní verze v rámu (stejná data, stejné chování), Nastavení je nové.
-const NAV=[
- {group:'Zpěvník',items:[{label:'Domů',icon:'home',v:'home'},{label:'Skladby',icon:'songs',v:'songs'},{label:'Zpěvníky',icon:'books',v:'books'}]},
- {group:'Nástroje',items:[{label:'Akordy',icon:'chords',v:'chords'},{label:'Ladička',icon:'tuner',v:'tuner'},{label:'Metronom',icon:'metro',v:'metro'}]},
-];
-const SET={label:'Nastavení',icon:'gear',v:'settings'},ALL=[...NAV.flatMap(g=>g.items),SET];
+// Záložky nahoře v záhlaví (jako přehled v CRM): obrazovky zatím běží z původní verze v rámu, Nastavení je nové.
+const TABS=[{label:'Domů',icon:'home',v:'home'},{label:'Skladby',icon:'songs',v:'songs'},{label:'Zpěvníky',icon:'books',v:'books'},{label:'Akordy',icon:'chords',v:'chords'},{label:'Ladička',icon:'tuner',v:'tuner'},{label:'Metronom',icon:'metro',v:'metro'}];
+const SET={label:'Nastavení',icon:'gear',v:'settings'},ALL=[...TABS,SET];
+const SUB={home:'Dnešní písnička, statistiky a poznámky',songs:'Všechny písničky na jednom místě',books:'Tvoje výběry ze Skladeb',chords:'Hmaty, přechody a ozdoby',tuner:'Naladění kytary podle mikrofonu',metro:'Rytmus a tempo',settings:'Vzhled, zvuky a data'};
 const GONE=' pointer-events-none opacity-0';
-const LOOK_KEY='zp-look',readLook=()=>{let L={};try{L=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');}catch{}return {theme:L.theme||'dark',color:L.color||'blue',skin:L.skin||'patisoft'};};
+const LOOK_KEY='zp-look',readLook=()=>{let L={};try{L=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');}catch{}return {theme:L.theme||'dark',color:L.color||'teal',skin:L.skin||'patisoft'};};
 const useHash=()=>{const [h,setH]=useState(location.hash.slice(1));useEffect(()=>{const f=()=>setH(location.hash.slice(1));addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);return h;};
 
-// Levý panel: aktivní „pilulka“ – přední hrana doběhne rychle, zadní se dotáhne, při přesunu se natáhne.
-function Rail({view,open,setOpen,hide,info,send}){
+// Záložky s „pilulkou“: přední hrana vyrazí první a rychleji, zadní ji dotáhne – při přesunu se pilulka natáhne.
+function Tabs({view}){
   const box=useRef(null),prev=useRef(null),[edge,setEdge]=useState(null);
-  const measure=snap=>{const el=box.current?.querySelector('[aria-current=page]');if(!el){setEdge(null);return;}
-    const t=el.offsetTop,b=box.current.clientHeight-(el.offsetTop+el.offsetHeight);setEdge(e=>e&&e.t===t&&e.b===b&&!e.snap===!snap?e:{t,b,snap,fwd:prev.current==null||t>=prev.current});prev.current=t;};
+  const measure=snap=>{const el=box.current?.querySelector('[aria-current=page]');if(!el){setEdge(null);prev.current=null;return;}
+    const l=el.offsetLeft,r=box.current.clientWidth-(el.offsetLeft+el.offsetWidth);
+    setEdge({l,r,snap:snap||prev.current==null,right:prev.current!=null&&l>prev.current});prev.current=l;};
   useLayoutEffect(()=>measure(false),[view]);
-  useEffect(()=>{let raf,end=performance.now()+420;const f=()=>{measure(true);if(performance.now()<end)raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);return()=>cancelAnimationFrame(raf);},[open]);
-  const T='transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)]',lab=`whitespace-nowrap text-[13px] font-semibold ${T} ${open?'opacity-100':'pointer-events-none opacity-0'}`;
-  const row='group relative flex h-10 w-full shrink-0 items-center gap-3 rounded-xl pl-[12.5px] transition-colors outline-none focus-visible:bg-track focus-visible:text-ink';
-  // Popisek u zúženého panelu: pořád v dokumentu na vlastní vrstvě, jen se posouvá a zprůhledňuje (žádné pruhy).
-  const [tip,setTip]=useState(null);
-  const showTip=(el,kb)=>{if(open||!el||(kb&&!el.matches(':focus-visible'))){setTip(null);return;}const r=el.getBoundingClientRect(),a=el.closest('aside').getBoundingClientRect();setTip({l:el.getAttribute('aria-label'),x:a.right+8,y:r.top+r.height/2});};
-  useEffect(()=>setTip(null),[open,view]);
-  const num=v=>v==='songs'?info?.songs:v==='books'?info?.books:'';
-  const setOn=view===SET.v;
-  return <><aside inert={hide} onMouseOver={e=>showTip(e.target.closest('a,button'))} onMouseLeave={()=>setTip(null)} onFocus={e=>showTip(e.target.closest('a,button'),true)} onBlur={()=>setTip(null)} onClick={()=>setTip(null)}
-    className={`glass fixed inset-y-3 left-3 z-30 hidden flex-col rounded-2xl px-2 pb-3 pt-2 lg:flex ${T} ${open?'w-[208px]':'w-[60px]'}${hide?GONE:''}`}>
-    <nav ref={box} className="no-scrollbar relative flex w-full flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden" aria-label="Hlavní menu">
-      {edge&&<motion.span className="pointer-events-none absolute inset-x-0 rounded-xl bg-accent/20 ring-1 ring-inset ring-accent/50" initial={false} animate={{top:edge.t,bottom:edge.b}}
-        transition={edge.snap?{duration:0}:{top:{duration:edge.fwd?.55:.3,ease:EASE},bottom:{duration:edge.fwd?.3:.55,ease:EASE}}}/>}
-      {NAV.map((g,gi)=><div key={g.group} className="contents"><div aria-hidden={!open} className={`relative shrink-0 overflow-hidden ${T} ${open?(gi?'h-9':'h-7'):(gi?'h-[13px]':'h-0')}`}>
-          <span className={`absolute bottom-1.5 left-3 whitespace-nowrap text-[10px] font-bold uppercase tracking-[.14em] text-dim ${T} ${open?'opacity-100':'opacity-0'}`}>{g.group}</span>
-          {gi>0&&<span className={`absolute left-[10px] top-1.5 h-px w-6 bg-line ${T} ${open?'opacity-0':'opacity-100'}`}/>}</div>
-        {g.items.map(i=>{const active=i.v===view,n=num(i.v);return <a key={i.v} href={'#'+i.v} aria-current={active?'page':undefined} aria-label={i.label} className={`${row} ${active?'text-accent':'text-muted hover:text-ink'}`}>
-          <Ico n={i.icon} className="h-[19px] w-[19px] shrink-0"/><span className={`${lab} ${active?'text-ink':''}`}>{i.label}</span>
-          {n?<span className={`ml-auto mr-2 rounded-md bg-track px-1.5 text-[11px] font-bold tabular-nums text-muted ${T} ${open?'opacity-100':'opacity-0'}`}>{n}</span>:null}</a>;})}</div>)}
-    </nav>
-    <button onClick={()=>send({zpOpen:'data'})} aria-label="Data a záloha" className={`mt-2 ${row} text-muted hover:bg-track hover:text-ink`}><Ico n="data" className="h-[19px] w-[19px] shrink-0"/><span className={lab}>Data a záloha</span></button>
-    <button onClick={()=>setOpen(!open)} aria-expanded={open} aria-label={open?'Zúžit panel':'Roztáhnout panel'} className={`${row} text-muted hover:bg-track hover:text-ink`}><Ico n="arrow" className={`h-[19px] w-[19px] shrink-0 ${T} ${open?'rotate-180':''}`}/><span className={lab}>Zúžit panel</span></button>
-    <a href="#settings" aria-current={setOn?'page':undefined} aria-label={SET.label} className={`${row} ${setOn?'bg-accent/20 text-accent ring-1 ring-inset ring-accent/50':'text-muted hover:bg-track hover:text-ink'}`}><Ico n={SET.icon} className="h-[19px] w-[19px] shrink-0"/><span className={`${lab} ${setOn?'text-ink':''}`}>{SET.label}</span></a>
-    <button onClick={()=>send({zpOpen:'ver'})} aria-label={`Verze ${info?.ver||''} – co je nového`} className={`mt-2 flex w-full flex-col overflow-hidden whitespace-nowrap rounded-lg py-1 text-dim transition-colors hover:text-ink ${open?'items-start pl-3':'items-center'}`}>
-      <span className="text-[9px] font-bold uppercase tracking-[.18em]"><span className={`inline-block overflow-hidden align-bottom ${T} ${open?'max-w-[110px] opacity-100':'max-w-0 opacity-0'}`}>PatiSoft&nbsp;</span>2026</span>
-      <span className="mt-1 text-[10px] font-semibold tabular-nums"><span className={`inline-block overflow-hidden align-bottom ${T} ${open?'max-w-[110px] opacity-100':'max-w-0 opacity-0'}`}>Verze&nbsp;</span>{info?.ver||''}</span></button>
-  </aside>
-  {createPortal(<span role="tooltip" aria-hidden={!(tip&&!hide)} style={{transform:`translate3d(${tip?.x??-999}px,${tip?.y??-999}px,0) translateY(-50%)`,opacity:tip&&!hide?1:0,willChange:'transform,opacity',transition:'opacity .15s'}}
-    className="pointer-events-none fixed left-0 top-0 z-50 whitespace-nowrap rounded-lg border border-line bg-sheet px-2.5 py-1.5 text-xs font-semibold text-ink shadow-md">{tip?.l||''}</span>,document.body)}</>;
+  useEffect(()=>{const ro=new ResizeObserver(()=>measure(true));ro.observe(box.current);document.fonts?.ready.then(()=>measure(true));return()=>ro.disconnect();},[]);
+  const slow={duration:.55,ease:[.65,0,.35,1]},fast={duration:.36,ease:[.22,1,.36,1]};
+  return <nav ref={box} aria-label="Hlavní menu" className="relative hidden items-center rounded-full border border-line bg-field p-1 lg:flex">
+    {edge&&<motion.span aria-hidden="true" className="absolute inset-y-1 rounded-full bg-track shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_4px_14px_rgba(0,0,0,.25)] ring-1 ring-inset ring-white/5" initial={false}
+      animate={{left:edge.l,right:edge.r}} transition={edge.snap?{duration:0}:{left:edge.right?slow:fast,right:edge.right?fast:slow}}/>}
+    {TABS.map(t=>{const on=t.v===view;return <a key={t.v} href={'#'+t.v} aria-current={on?'page':undefined} className={`relative z-[1] rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors duration-300 ${on?'text-ink':'text-muted hover:text-ink'}`}>{t.label}</a>;})}
+  </nav>;
 }
 
-// Hodiny, datum a svátek v záhlaví; tlačítko otevře kalendář s poznámkami.
-function Clock({nd,send}){
-  const [now,setNow]=useState(new Date());useEffect(()=>{const i=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(i);},[]);
-  const d=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
-  return <button onClick={()=>send({zpOpen:'cal'})} data-sound="clock" title="Kalendář a poznámky" className="flex shrink-0 items-center gap-3 rounded-xl px-2 py-1 text-right transition-colors hover:bg-track">
-    <span className="hidden flex-col leading-tight md:flex"><span className="text-xs font-semibold text-muted first-letter:uppercase">{d}</span>{nd&&<span className="text-[11px] text-dim">{nd}</span>}</span>
-    <b className="text-xl font-bold sm:text-2xl tabular-nums tracking-tight">{now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})}</b>
-    <Ico n="cal" className="hidden h-5 w-5 text-accent sm:block"/></button>;
+// Úzký panel s ikonami vlevo: rychlé akce. Popisek je na vlastní vrstvě, jen se posouvá a prolíná (žádné pruhy).
+function Rail({hide,act,theme,view}){
+  const [tip,setTip]=useState(null);
+  const show=(el,kb)=>{if(!el||(kb&&!el.matches(':focus-visible'))){setTip(null);return;}const r=el.getBoundingClientRect();setTip({l:el.getAttribute('aria-label'),x:r.right+12,y:r.top+r.height/2});};
+  const B=({icon,label,on,onClick,href})=>{const c=`grid h-10 w-10 place-items-center rounded-full transition-colors ${on?'bg-accent/15 text-accent ring-1 ring-inset ring-accent/40':'text-muted hover:bg-track hover:text-ink'}`;
+    return href?<a href={href} aria-label={label} aria-current={on?'page':undefined} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></a>:<button type="button" aria-label={label} onClick={onClick} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></button>;};
+  return <><aside inert={hide} onMouseOver={e=>show(e.target.closest('a,button'))} onMouseLeave={()=>setTip(null)} onFocus={e=>show(e.target.closest('a,button'),true)} onBlur={()=>setTip(null)} onClick={()=>setTip(null)}
+    className={`glass fixed bottom-3 left-3 top-[var(--rail-top)] z-30 hidden w-[60px] flex-col items-center gap-1.5 rounded-[30px] py-3 transition-opacity duration-300 lg:flex${hide?GONE:''}`}>
+    <B icon="search" label="Hledat písničku" onClick={()=>act({zpSearch:1})}/>
+    <B icon="plus" label="Nová písnička" onClick={()=>act({zpNew:1})}/>
+    <B icon="books" label="Zpěvníky" href="#books" on={view==='books'}/>
+    <B icon="cal" label="Kalendář a poznámky" onClick={()=>act({zpOpen:'cal'})}/>
+    <B icon="tuner" label="Ladička" href="#tuner" on={view==='tuner'}/>
+    <B icon="metro" label="Metronom" href="#metro" on={view==='metro'}/>
+    <span className="my-1 h-px w-6 bg-line"/>
+    <B icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/>
+    <B icon="info" label="Co je nového" onClick={()=>act({zpOpen:'ver'})}/>
+    <span className="mt-auto"/>
+    <B icon="gear" label="Nastavení" href="#settings" on={view==='settings'}/>
+    <B icon={theme==='dark'?'sun':'moon'} label={theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>act({theme:1})}/>
+  </aside>
+  {createPortal(<span role="tooltip" aria-hidden={!(tip&&!hide)} style={{transform:`translate3d(${tip?.x??-999}px,${tip?.y??-999}px,0) translateY(-50%)`,opacity:tip&&!hide?1:0,willChange:'transform,opacity',transition:'opacity .15s'}}
+    className="pointer-events-none fixed left-0 top-0 z-50 whitespace-nowrap rounded-lg border border-line bg-sheet px-2.5 py-1.5 text-xs font-medium text-ink shadow-md">{tip?.l||''}</span>,document.body)}</>;
 }
+
+// Kulaté tlačítko v záhlaví vpravo.
+const Round=({icon,label,onClick,href})=>{const c='grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-field text-muted transition-colors hover:bg-track hover:text-ink';
+  return href?<a href={href} aria-label={label} title={label} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></a>:<button type="button" aria-label={label} title={label} onClick={onClick} className={c}><Ico n={icon} className="h-[18px] w-[18px]"/></button>;};
+
+// Ukazatel v řádku s nadpisem: kulatá ikona, velké číslo, popisek pod ním.
+const Stat=({icon,value,label,badge})=><div className="flex shrink-0 items-center gap-3">
+  <span className="grid h-10 w-10 place-items-center rounded-full border border-line bg-field text-accent"><Ico n={icon} className="h-[18px] w-[18px]"/></span>
+  <span className="leading-tight"><span className="flex items-center gap-2"><b className="text-[17px] font-medium tabular-nums">{value}</b>{badge&&<span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">{badge}</span>}</span><span className="block text-[11px] text-dim">{label}</span></span></div>;
+
+function useNow(){const [now,setNow]=useState(new Date());useEffect(()=>{const i=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(i);},[]);return now;}
 
 export default function App(){
   const [look,setLookState]=useState(readLook);
-  const [open,setOpenState]=useState(()=>{try{return localStorage.getItem('zp-rail')==='open';}catch{return false;}});
-  function setOpen(o){setOpenState(o);try{localStorage.setItem('zp-rail',o?'open':'');}catch{}}
-  const frame=useRef(null),head=useRef(null),ready=useRef(false),fromChild=useRef(false),lastFrame=useRef('home');
+  const frame=useRef(null),top=useRef(null),ready=useRef(false),fromChild=useRef(false),lastFrame=useRef('home');
   const [info,setInfo]=useState(null),[focus,setFocus]=useState(false),[more,setMore]=useState(false);
   const send=msg=>{try{frame.current?.contentWindow?.postMessage(msg,location.origin);}catch{}};
   const hash=useHash(),cur=ALL.find(i=>i.v===hash)||ALL[0],view=cur.v,inFrame=view!=='settings';
   if(inFrame)lastFrame.current=view;
+  const now=useNow();
 
   // Vzhled: tmavý/světlý, barva a vzhled stránek – nové rozhraní i stránky v rámu mají stejné barvy.
-  function pushLook(L=look){const r=document.documentElement,cs=getComputedStyle(r),vars={};for(const k of['c1','c2','c3','c4','c5','a1','a2'])vars[k]=cs.getPropertyValue('--'+k).trim();
+  function pushLook(L=look){const r=document.documentElement,cs=getComputedStyle(r),vars={};for(const k of['c1','c2','c3','c4','c5','a1','a2','on-a'])vars[k]=cs.getPropertyValue('--'+k).trim();
     send({zpLook:{skin:L.skin,theme:L.theme,color:L.color==='blue'?'':L.color,vars}});}
   function setLook(p){const L={...look,...p};setLookState(L);try{localStorage.setItem(LOOK_KEY,JSON.stringify(L));}catch{}
     const r=document.documentElement;r.dataset.theme=L.theme;if(L.color==='blue')delete r.dataset.color;else r.dataset.color=L.color;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content',L.theme==='light'?'#eef2fb':'#03070c');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',L.theme==='light'?'#eef2fb':'#0b0a12');
     if(p.skin||p.theme)play('toggle');pushLook(L);}
   useEffect(()=>{setLook({});},[]);
 
-  // Výška záhlaví → stránky v rámu začínají pod ním.
-  function syncTop(){const r=head.current?.getBoundingClientRect(),f=frame.current?.getBoundingClientRect();if(r&&f)send({zpTop:Math.max(12,Math.round(r.bottom-f.top+14))});}
-  useEffect(()=>{addEventListener('resize',syncTop);return()=>removeEventListener('resize',syncTop);},[]);
-  useEffect(()=>{syncTop();},[focus,open]);
+  // Obsah začíná pod záhlavím a řádkem s nadpisem: jejich výška se měří, takže nic nepřekrývá.
+  useLayoutEffect(()=>{const el=top.current;const f=()=>{const r=el.getBoundingClientRect(),d=document.documentElement.style;d.setProperty('--frame-top',Math.round(r.bottom+10)+'px');d.setProperty('--rail-top',Math.round(r.bottom+10)+'px');};
+    f();const ro=new ResizeObserver(f);ro.observe(el);return()=>ro.disconnect();},[]);
 
   // Zprávy z rámu: přepnutí záložky, režim soustředění, počty písní a verze.
   useEffect(()=>{const f=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
-      if(d.zpReady){ready.current=true;pushLook(readLook());syncTop();const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){fromChild.current=true;location.replace('#'+d.view);}try{attachSounds(frame.current.contentDocument);}catch{}return;}
+      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:16});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else if(!v&&d.view&&d.view!=='home'&&ALL.some(i=>i.v===d.view)){fromChild.current=true;location.replace('#'+d.view);}try{attachSounds(frame.current.contentDocument);}catch{}return;}
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
       if(typeof d.zpView==='string'){const v=d.zpView;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;fromChild.current=true;location.hash=v;}};
@@ -100,36 +100,54 @@ export default function App(){
   // Klik na záložku, na které už jsme (třeba Skladby z otevřené písně): stránka v rámu se vrátí na začátek záložky.
   useEffect(()=>{const f=e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1)||'home';if(v===(location.hash.slice(1)||'home')&&v!=='settings')send({zpGo:v});};
     document.addEventListener('click',f);return()=>document.removeEventListener('click',f);},[]);
-  // Okna (data, kalendář, verze) patří stránkám v rámu: z Nastavení se nejdřív vrátí na poslední stránku.
-  function openInFrame(m){if(!inFrame)location.hash=lastFrame.current;send(m);}
+  // Akce z panelu a záhlaví: okna a hledání patří stránkám v rámu, z Nastavení se nejdřív vrátí na poslední stránku.
+  function act(m){if(m.theme){setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
 
-  return <div className="relative h-dvh overflow-hidden" style={{'--rail':open?'232px':'84px'}}>
+  const date=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'}),time=now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+  return <div className="relative h-dvh overflow-hidden">
     <div className="app-glow" aria-hidden="true"/>
-    <Rail view={view} open={open} setOpen={setOpen} hide={focus} info={info} send={openInFrame}/>
-    <header ref={head} inert={focus} className={`glass fixed inset-x-0 top-0 z-20 flex items-center gap-4 rounded-none border-x-0 border-t-0 px-4 py-2 pt-[max(.5rem,env(safe-area-inset-top))] transition-[left,opacity] duration-300 ease-out lg:left-[var(--rail)] lg:right-5 lg:top-3 lg:rounded-2xl lg:border lg:pt-2${focus?GONE:''}`}>
-      <span className="pointer-events-none absolute inset-y-0 left-0 w-[460px] overflow-hidden rounded-l-[inherit]" aria-hidden="true"><LogoDots/></span>
-      <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1"><Logo className="h-[22px] sm:h-7 lg:h-8"/></a>
-      {view!=='home'&&<><span className="relative hidden h-7 w-px shrink-0 bg-line sm:block"/><AnimatePresence mode="wait"><motion.h1 key={view} initial={{opacity:0,y:6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-6}} transition={{duration:.22,ease:EASE}} className="relative hidden shrink-0 text-lg font-bold tracking-tight sm:block">{cur.label}</motion.h1></AnimatePresence></>}
-      <button onClick={()=>setLook({theme:look.theme==='dark'?'light':'dark'})} aria-label={look.theme==='dark'?'Přepnout na světlý vzhled':'Přepnout na tmavý vzhled'} title={look.theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} className="relative ml-auto hidden h-9 w-9 sm:grid shrink-0 place-items-center rounded-xl border border-line text-muted transition-colors hover:bg-track hover:text-ink"><Ico n={look.theme==='dark'?'sun':'moon'} className="h-[18px] w-[18px]"/></button>
-      <span className="ml-auto sm:hidden"/><Clock nd={info?.nd} send={openInFrame}/>
-    </header>
+    <div ref={top} inert={focus} className={`fixed inset-x-0 top-0 z-20 transition-opacity duration-300${focus?GONE:''}`}>
+      {/* Záhlaví: logo, záložky s pilulkou, vpravo hodiny a kulatá tlačítka. Je neprůhledné a nic pod ním neroluje, takže nepotřebuje rozmazání. */}
+      <header className="relative flex items-center gap-3 border-b border-line bg-head px-4 pb-2 pt-[max(.5rem,env(safe-area-inset-top))] lg:border-0 lg:bg-transparent lg:px-5 lg:pt-3">
+        <span className="pointer-events-none absolute inset-y-0 left-0 w-[420px] overflow-hidden" aria-hidden="true"><LogoDots/></span>
+        <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[22px] sm:h-7"/></span></a>
+        <div className="relative flex flex-1 justify-center"><Tabs view={view}/></div>
+        <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound="clock" title="Kalendář a poznámky" className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
+          <span className="hidden text-right leading-tight xl:block"><span className="block text-[11px] text-muted first-letter:uppercase">{date}</span>{info?.nd&&<span className="block text-[10px] text-dim">{info.nd}</span>}</span>
+          <b className="text-lg font-medium tabular-nums">{time}</b><span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-b from-a1 to-a2 on-a"><Ico n="cal" className="h-4 w-4"/></span></button>
+        <span className="relative hidden lg:flex lg:gap-2"><Round icon="data" label="Data a záloha" onClick={()=>act({zpOpen:'data'})}/><Round icon="gear" label="Nastavení" href="#settings"/></span>
+      </header>
+      {/* Řádek s nadpisem stránky a ukazateli (jen na počítači). */}
+      <div className="hidden items-center gap-8 pb-1 pl-[84px] pr-6 pt-2 lg:flex">
+        <AnimatePresence mode="wait" initial={false}><motion.div key={view} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.25,ease:EASE}} className="w-[226px] shrink-0">
+          <h1 className="text-[28px] font-medium leading-[1.1] tracking-tight">{cur.label}</h1><p className="mt-1 truncate text-xs text-dim">{SUB[view]}</p></motion.div></AnimatePresence>
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-8 overflow-x-auto">
+          <Stat icon="songs" value={info?.songs||'–'} label="písniček ve Skladbách"/>
+          <Stat icon="books" value={info?.books||'–'} label="zpěvníků"/>
+          {info?.nd&&<Stat icon="star" value={info.nd.replace(/^Svátek:\s*/,'')} label="dnes"/>}
+          <Stat icon="info" value={info?.ver||'–'} label="verze zpěvníku" badge="PatiSoft 2026"/>
+        </div>
+      </div>
+    </div>
+    <Rail hide={focus} act={act} theme={look.theme} view={view}/>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
-    <main aria-hidden={!inFrame} className={`fixed inset-x-0 top-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'bottom-0':'bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-0 lg:left-[var(--rail)] lg:top-3'} transition-[left] duration-300 ease-out`}>
-      <iframe ref={frame} title="Patisův zpěvník" src="../index.html?embed" allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe"/></main>
-    {!inFrame&&<main className="fixed inset-0 overflow-y-auto transition-[left] duration-300 ease-out lg:left-[var(--rail)] lg:top-3">
-      <div className="mx-auto max-w-[1180px] px-4 pb-28 pt-[84px] lg:px-6 lg:pb-10 lg:pt-[92px]"><motion.div key={view} initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.28,ease:EASE}}>
-        <Settings look={look} setLook={setLook} send={openInFrame} info={info}/></motion.div></div></main>}
-    <nav inert={focus} className={`fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-head pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-opacity duration-300 lg:hidden${focus?GONE:''}`} aria-label="Hlavní menu">
-      {[ALL[0],ALL[1],ALL[2],ALL[3]].map(i=>{const a=i.v===view;return <a key={i.v} href={'#'+i.v} aria-current={a?'page':undefined} className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${a?'text-accent':'text-muted'}`}>
-        {a&&<motion.span layoutId="mob-pill" className="absolute inset-x-2 inset-y-1 rounded-xl bg-accent/15" transition={{type:'spring',stiffness:420,damping:34}}/>}<Ico n={i.icon} className="relative h-6 w-6"/><span className="relative">{i.label}</span></a>;})}
-      <button onClick={()=>setMore(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${['tuner','metro','settings'].includes(view)?'text-accent':'text-muted'}`}><Ico n="more"/>Více</button>
+    <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[84px] lg:right-3'}`}>
+      <div className={`h-full overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
+        <iframe ref={frame} title="Patisův zpěvník" src="../index.html?embed" allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe"/></div></main>
+    {!inFrame&&<main className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[84px] lg:right-3">
+      <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-2 lg:px-6"><motion.div initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.28,ease:EASE}}>
+        <Settings look={look} setLook={setLook} send={act} info={info}/></motion.div></div></main>}
+    <nav inert={focus} className={`fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-head pb-[env(safe-area-inset-bottom)] transition-opacity duration-300 lg:hidden${focus?GONE:''}`} aria-label="Hlavní menu">
+      {TABS.slice(0,4).map(i=>{const a=i.v===view;return <a key={i.v} href={'#'+i.v} aria-current={a?'page':undefined} className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${a?'text-accent':'text-muted'}`}>
+        {a&&<motion.span layoutId="mob-pill" className="absolute inset-x-2 inset-y-1 rounded-2xl bg-accent/15" transition={{type:'spring',stiffness:420,damping:34}}/>}<Ico n={i.icon} className="relative h-6 w-6"/><span className="relative">{i.label}</span></a>;})}
+      <button onClick={()=>setMore(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${['tuner','metro','settings'].includes(view)?'text-accent':'text-muted'}`}><Ico n="more"/>Více</button>
     </nav>
     <AnimatePresence>{more&&<motion.div className="fixed inset-0 z-40 flex items-end bg-black/60 lg:hidden" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setMore(false)}>
       <motion.div role="dialog" aria-label="Další záložky" className="w-full rounded-t-3xl border-t border-line bg-sheet p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} transition={{type:'spring',stiffness:320,damping:32}} onClick={e=>e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-track"/><div className="grid grid-cols-3 gap-2">
-          {ALL.map(i=><a key={i.v} href={'#'+i.v} onClick={()=>setMore(false)} className={`flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-semibold ${i.v===view?'bg-accent/15 text-ink ring-1 ring-inset ring-accent/50':'bg-field'}`}><Ico n={i.icon} className="h-6 w-6 text-accent"/>{i.label}</a>)}
-          <button onClick={()=>{setMore(false);openInFrame({zpOpen:'data'});}} className="flex flex-col items-center gap-2 rounded-2xl bg-field p-3 text-center text-xs font-semibold"><Ico n="data" className="h-6 w-6 text-accent"/>Data a záloha</button>
-          <button onClick={()=>{setMore(false);openInFrame({zpOpen:'ver'});}} className="flex flex-col items-center gap-2 rounded-2xl bg-field p-3 text-center text-xs font-semibold"><Ico n="info" className="h-6 w-6 text-accent"/>Verze {info?.ver||''}</button>
+          {ALL.map(i=><a key={i.v} href={'#'+i.v} onClick={()=>setMore(false)} className={`flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium ${i.v===view?'bg-accent/15 text-ink ring-1 ring-inset ring-accent/50':'bg-field'}`}><Ico n={i.icon} className="h-6 w-6 text-accent"/>{i.label}</a>)}
+          {[['search','Hledat',{zpSearch:1}],['plus','Nová písnička',{zpNew:1}],['data','Data a záloha',{zpOpen:'data'}],['cal','Kalendář',{zpOpen:'cal'}],['info',`Verze ${info?.ver||''}`,{zpOpen:'ver'}],[look.theme==='dark'?'sun':'moon',look.theme==='dark'?'Světlý vzhled':'Tmavý vzhled',{theme:1}]].map(([ic,l,m])=>
+            <button key={l} onClick={()=>{setMore(false);act(m);}} className="flex flex-col items-center gap-2 rounded-2xl bg-field p-3 text-center text-xs font-medium"><Ico n={ic} className="h-6 w-6 text-accent"/>{l}</button>)}
         </div>
       </motion.div></motion.div>}</AnimatePresence>
   </div>;
