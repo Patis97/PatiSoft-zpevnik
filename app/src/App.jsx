@@ -115,7 +115,7 @@ export default function App(){
   function act(m){if(m.theme){setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
 
   const date=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'}),time=now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
-  return <div className="relative h-dvh overflow-hidden" style={{'--frame-left':railOff?'20px':'84px'}}>
+  return <div className="relative h-dvh overflow-hidden" style={{'--frame-left':railOff?'12px':'84px'}}>
     <div className="app-glow" aria-hidden="true"/>{look.guitars!=="off"&&<Guitars/>}
     <div ref={top} inert={focus} className={`fixed inset-x-0 top-0 z-20 transition-opacity duration-300${focus?GONE:''}`}>
       {/* Záhlaví: logo, záložky s pilulkou, vpravo hodiny a kulatá tlačítka. Je neprůhledné a nic pod ním neroluje, takže nepotřebuje rozmazání. */}
@@ -134,13 +134,13 @@ export default function App(){
     <Rail hide={focus} off={railOff} act={act} theme={look.theme} ver={info?.ver}/>
     {/* tlačítko uprostřed: schová panel (obsah se roztáhne) a zase ho vysune */}
     <button type="button" onClick={()=>setRailOff(!railOff)} aria-label={railOff?'Ukázat panel':'Schovat panel'} title={railOff?'Ukázat panel':'Schovat panel'}
-      className={`group fixed top-1/2 z-40 hidden h-[68px] w-[18px] -translate-y-1/2 text-muted transition-[left,color,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:text-accent lg:block ${focus?GONE:''}`} style={{left:`calc(var(--frame-left) - 17px)`}}>
-      {/* ouško vyrůstá z okraje rámu: okraj se kolem tlačítka plynule vyboulí */}
+      className={`group fixed top-1/2 z-40 hidden h-[68px] w-[18px] -translate-y-1/2 text-muted transition-[left,color,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:text-accent lg:block ${focus?GONE:''}`} style={{left:`calc(var(--frame-left) - 1px)`}}>
+      {/* záliv v okraji rámu: okraj se kolem tlačítka plynule vtáhne dovnitř */}
       <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 18 68" aria-hidden="true">
-        <path d="M16.5 0C16.5 7 14 10 9 10H6Q1 10 1 15V53Q1 58 6 58H9C14 58 16.5 61 16.5 68H18V0Z" fill="var(--bg)"/>
-        <path d="M16.5 0C16.5 7 14 10 9 10H6Q1 10 1 15V53Q1 58 6 58H9C14 58 16.5 61 16.5 68" fill="none" stroke="var(--line)" strokeWidth="1"/>
+        <path d="M1.5 0C1.5 7 4 10 9 10H12Q17 10 17 15V53Q17 58 12 58H9C4 58 1.5 61 1.5 68H0V0Z" fill="var(--bg)"/>
+        <path d="M1.5 0C1.5 7 4 10 9 10H12Q17 10 17 15V53Q17 58 12 58H9C4 58 1.5 61 1.5 68" fill="none" stroke="var(--line)" strokeWidth="1"/>
       </svg>
-      <Ico n="arrow" className={`absolute left-[3px] top-1/2 h-3 w-3 -translate-y-1/2 transition-transform duration-300 ${railOff?'':'rotate-180'}`}/></button>
+      <Ico n="arrow" className={`absolute left-[4px] top-1/2 h-3 w-3 -translate-y-1/2 transition-transform duration-300 ${railOff?'':'rotate-180'}`}/></button>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3'}`}>
       <div className={`flex h-full flex-col overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
