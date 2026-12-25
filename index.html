@@ -664,6 +664,15 @@ html.embed[data-skin=patisoft] main h1{font-size:32px}
 .calbox{width:min(1040px,100%);scrollbar-width:none}.calbox::-webkit-scrollbar{display:none}
 .calbox .bcal button{min-height:54px;padding:5px 6px}
 @media(min-width:900px){.calbox{display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:18px;align-items:start}.calbox>.mhead{grid-column:1/-1}.calbox>.bcal{grid-column:1}.calbox>.note{grid-column:1;grid-row:3}.calbox>.dayp{grid-column:2;grid-row:2/4}}
+/* nový vzhled: velké nadpisy stránek pryč, název záložky je nahoře v rámu (název zpěvníku a písničky zůstává) */
+html.embed :is([data-sec=chords],[data-sec=tuner],[data-sec=metro])>h1,html.embed #booksHome .title h1,html.embed.zp-all #bkName{display:none}
+/* poznámka ke dni v úzkém sloupci vedle kalendáře: pole a tlačítko pod sebou, normální výška */
+.calbox #noteForm{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex-wrap:nowrap}
+.calbox #noteIn{width:100%;height:44px;min-height:44px;flex:none;box-sizing:border-box}
+.calbox #noteForm .pri{width:100%;height:44px;flex:none}
+/* panel Nejhranější vpravo u Skladeb až dolů (obsah je zmenšený zoomem, proto výšku dělíme) */
+html.embed[data-skin=patisoft] .quick{top:12px;max-height:calc((100vh - 24px) / .82)}
+html[data-skin=patisoft] :is(.quick,.quick *,.arts button){font-family:Poppins,Inter,-apple-system,"Segoe UI",system-ui,sans-serif!important}
 /* Domů v novém vzhledu: bez velké karty s datem a hodinami (čas je v záhlaví), bez dlaždice otevřených písniček a bez kalendáře (je pod hodinami v záhlaví) */
 html.embed [data-sec=home] .hero,html.embed .tile:has(#sOpens),html.embed .card:has(#miniCal){display:none!important}
 html.embed [data-sec=home] .tiles{margin-top:0}
@@ -1513,7 +1522,7 @@ function renderDay(){
   const d=new Date(calSel+'T12:00'),ns=notes[calSel]||[];
   $('#dayPanel').innerHTML=`<h3>${esc(dateLong(d))}</h3><p class="mut" style="margin:0">${ndOf(d).startsWith('!')?esc(ndText(d)):'Svátek má '+esc(ndText(d))}</p>
     <ul>${ns.map(n=>`<li><span>${esc(n.text)}</span><button data-del="${n.id}" title="Smazat poznámku" aria-label="Smazat poznámku">✕</button></li>`).join('')}</ul>
-    <form class="row" id="noteForm"><input class="in" id="noteIn" placeholder="Nová poznámka, např. Zkouška s kapelou 19:00" aria-label="Nová poznámka"><button class="pri">Přidat</button></form>`;
+    <form class="row" id="noteForm"><input class="in" id="noteIn" placeholder="Nová poznámka…" aria-label="Nová poznámka"><button class="pri">Přidat</button></form>`;
   $('#noteForm').onsubmit=e=>{e.preventDefault();const t=$('#noteIn').value.trim();if(!t)return;(notes[calSel]??=[]).push({id:uid(),text:t});saveNotes();renderBigCal();renderMiniCal();setTimeout(()=>$('#noteIn').focus(),0)};
 }
 $('#bigCal').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;calSel=b.dataset.d;const d=new Date(calSel+'T12:00');if(d.getMonth()!==calM.getMonth())calM=new Date(d.getFullYear(),d.getMonth(),1);renderBigCal();if(e.detail>=2)$('#noteIn').focus()});
@@ -2909,8 +2918,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.68',APP_DATE='20. 12. 2026';
+const APP_VERSION='1.69',APP_DATE='20. 12. 2026';
 const CHANGES=[
+ ['1.69','25. 12. 2026','Nový vzhled: bez velkých nadpisů stránek, tlačítko panelu jako ouško vyrůstající z rámu, kalendář s poznámkou pod sebou a zvukem při zavření, panel Nejhranější u Skladeb až dolů.'],
  ['1.68','25. 12. 2026','Nový vzhled: název záložky nahoře v rámu, levý panel jde schovat tlačítkem uprostřed (obsah se roztáhne), plynulé přepnutí slunce a měsíce, kalendář celý bez posuvníku (druhý klik nebo klik vedle ho zavře), PatiSoft 2026 v pozadí, P v panelu na střed.'],
  ['1.67','25. 12. 2026','Nový vzhled: menší písmo v obsahu stránek a v Nastavení (jako záložky v záhlaví), podpis PatiSoft 2026 vpravo dole.'],
  ['1.66','25. 12. 2026','Nový vzhled: ostřejší rohy karet a tlačítek v obsahu stránek; bez řádku s nadpisem a ukazateli na záložkách.'],
@@ -3036,7 +3046,7 @@ if(EMBED){
   document.documentElement.classList.add('embed');
   const toParent=m=>{try{parent.postMessage(m,location.origin)}catch(e){}};
   const navOf=()=>st.tab==='books'?(allMode?'songs':'books'):st.tab;
-  let lastView=navOf();const report=()=>{const v=navOf();if(v!==lastView){lastView=v;toParent({zpView:v})}};
+  let lastView=navOf();const report=()=>{document.documentElement.classList.toggle('zp-all',!!allMode);const v=navOf();if(v!==lastView){lastView=v;toParent({zpView:v})}};
   const _navMark=navMark;navMark=function(){_navMark();report()};
   new MutationObserver(()=>toParent({zpFocus:!$('#focus').hidden})).observe($('#focus'),{attributes:true,attributeFilter:['hidden']});
   new MutationObserver(()=>toParent({zpCal:!$('#calModal').hidden})).observe($('#calModal'),{attributes:true,attributeFilter:['hidden']});

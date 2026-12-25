@@ -115,7 +115,7 @@ export default function App(){
   function act(m){if(m.theme){setLook({theme:look.theme==='dark'?'light':'dark'});return;}if(!inFrame)location.hash=lastFrame.current;send(m);}
 
   const date=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'}),time=now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
-  return <div className="relative h-dvh overflow-hidden" style={{'--frame-left':railOff?'12px':'84px'}}>
+  return <div className="relative h-dvh overflow-hidden" style={{'--frame-left':railOff?'20px':'84px'}}>
     <div className="app-glow" aria-hidden="true"/>{look.guitars!=="off"&&<Guitars/>}
     <div ref={top} inert={focus} className={`fixed inset-x-0 top-0 z-20 transition-opacity duration-300${focus?GONE:''}`}>
       {/* Záhlaví: logo, záložky s pilulkou, vpravo hodiny a kulatá tlačítka. Je neprůhledné a nic pod ním neroluje, takže nepotřebuje rozmazání. */}
@@ -123,7 +123,7 @@ export default function App(){
         <span className="pointer-events-none absolute inset-y-0 left-0 w-[min(46vw,560px)] overflow-hidden" aria-hidden="true"><LogoDots/></span>
         <a href="#home" aria-label="Patisův zpěvník – domů" className="relative shrink-0 py-1 lg:w-[250px]"><span className="inline-block"><Logo className="h-[26px] sm:h-[34px]"/></span></a>
         <div className="relative flex flex-1 justify-center"><Tabs view={view}/></div>
-        <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound={calOpen?'none':'clock'} aria-expanded={calOpen} title={calOpen?'Zavřít kalendář':'Kalendář a poznámky'} className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
+        <button type="button" onClick={()=>act({zpOpen:'cal'})} data-sound={calOpen?'close':'clock'} aria-expanded={calOpen} title={calOpen?'Zavřít kalendář':'Kalendář a poznámky'} className="relative flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-field py-1 pl-4 pr-1 transition-colors hover:bg-track">
           <span className="hidden text-right leading-tight xl:block"><span className="block text-[11px] text-muted first-letter:uppercase">{date}</span>{info?.nd&&<span className="block text-[10px] text-dim">{info.nd}</span>}</span>
           <b className="text-lg font-medium tabular-nums">{time}</b><span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-b from-a1 to-a2 on-a"><Ico n="cal" className="h-4 w-4"/></span></button>
         <span className="relative hidden lg:flex lg:gap-2"><Round icon="gear" label="Nastavení" href="#settings"/></span>
@@ -134,8 +134,13 @@ export default function App(){
     <Rail hide={focus} off={railOff} act={act} theme={look.theme} ver={info?.ver}/>
     {/* tlačítko uprostřed: schová panel (obsah se roztáhne) a zase ho vysune */}
     <button type="button" onClick={()=>setRailOff(!railOff)} aria-label={railOff?'Ukázat panel':'Schovat panel'} title={railOff?'Ukázat panel':'Schovat panel'}
-      className={`fixed top-1/2 z-40 hidden h-12 w-4 -translate-y-1/2 place-items-center rounded-r-md border border-l-0 border-line bg-sheet text-muted shadow-md transition-[left,color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:text-accent lg:grid ${focus?GONE:''}`} style={{left:railOff?0:72}}>
-      <Ico n="arrow" className={`h-3 w-3 transition-transform duration-300 ${railOff?'':'rotate-180'}`}/></button>
+      className={`group fixed top-1/2 z-40 hidden h-[68px] w-[18px] -translate-y-1/2 text-muted transition-[left,color,opacity] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:text-accent lg:block ${focus?GONE:''}`} style={{left:`calc(var(--frame-left) - 17px)`}}>
+      {/* ouško vyrůstá z okraje rámu: okraj se kolem tlačítka plynule vyboulí */}
+      <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 18 68" aria-hidden="true">
+        <path d="M16.5 0C16.5 7 14 10 9 10H6Q1 10 1 15V53Q1 58 6 58H9C14 58 16.5 61 16.5 68H18V0Z" fill="var(--bg)"/>
+        <path d="M16.5 0C16.5 7 14 10 9 10H6Q1 10 1 15V53Q1 58 6 58H9C14 58 16.5 61 16.5 68" fill="none" stroke="var(--line)" strokeWidth="1"/>
+      </svg>
+      <Ico n="arrow" className={`absolute left-[3px] top-1/2 h-3 w-3 -translate-y-1/2 transition-transform duration-300 ${railOff?'':'rotate-180'}`}/></button>
     {/* Stránky zpěvníku – rám se načte jednou a zůstává, takže přepínání je okamžité a nic se neztratí. */}
     <main aria-hidden={!inFrame} className={`fixed inset-x-0 ${inFrame?'':'invisible pointer-events-none'} ${focus?'inset-y-0':'top-[var(--frame-top)] bottom-[calc(62px+env(safe-area-inset-bottom))] lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3'}`}>
       <div className={`flex h-full flex-col overflow-hidden ${focus?'':'lg:rounded-[26px] lg:border lg:border-line'}`}>
