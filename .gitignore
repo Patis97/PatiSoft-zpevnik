@@ -7,3 +7,5 @@
 zpevnik-data.json
 zpevnik-zaloha-*.json
 pisnicky/
+tester/vysledky/
+__pycache__/
