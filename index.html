@@ -3207,8 +3207,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.74',APP_DATE='26. 12. 2026';
+const APP_VERSION='1.75',APP_DATE='26. 12. 2026';
 const CHANGES=[
+ ['1.75','26. 12. 2026','Start a obnovení stránky vždy na Domů bez přeskoku a pípnutí, šipka Nahoru vedle pravého panelu, menší P v panelu, motto a PatiSoft se v úvodu objevují spolu s linkou.'],
  ['1.74','26. 12. 2026','Tlačítko Nahoru po posunutí dolů, pravý panel na konci stránky neposkočí, menší P v panelu a obnovení stránky v novém vzhledu zůstane na záložce bez přeskoku přes Domů.'],
  ['1.73','25. 12. 2026','Opravy po důkladném testu: dvě okna ani souběžné ukládání už nic nepřepíšou, rozepsaná píseň se nezahodí bez dotazu, české Bb a B se zobrazí správně, „Ano“ už není akord, Hm7/5- a C6/9 se transponují, koš vrátí píseň i do zpěvníků, dvojklik nic nesmaže, poškozená záloha nic nezmění, soustředění na telefonu s vlastním pruhem a „…“, plovoucí ▶ u písně na telefonu, interpreti se sjednotí i při ukládání, okna v novém vzhledu drží fokus a gesto Zpět vrátí na seznam, ukazatel běžícího metronomu, lepší kontrast a větší tlačítka na telefonu.'],
  ['1.72','25. 12. 2026','Opravy po testování: koš je vidět a obnovení nic nepřepíše, přepsaná písnička jde do koše, obnova zálohy se nejdřív zeptá a uloží pojistnou zálohu, dvě otevřená okna si nepřepíšou písně, transpozice se neztratí při rychlém přepnutí, dlouhé řádky se na telefonu zalomí i s akordy, režim soustředění na telefonu v jednom čitelném sloupci, displej nezhasíná u otevřené písně, tónina se odhaduje ze všech akordů, neznámé akordy jsou podtržené, lepší ovládání klávesnicí a čtečkou.'],
