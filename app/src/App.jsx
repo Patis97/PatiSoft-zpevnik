@@ -50,7 +50,7 @@ function Rail({hide,act,theme,ver}){
     <RailBtn icon={theme==='dark'?'sun':'moon'} label={theme==='dark'?'Světlý vzhled':'Tmavý vzhled'} onClick={()=>act({theme:1})}/>
     {/* lesklé P z loga a verze – klik ukáže, co je nového */}
     <button type="button" aria-label={`Verze ${ver||''} – co je nového`} onClick={()=>act({zpOpen:'ver'})} className="mt-2 flex w-[48px] flex-col items-center justify-center gap-1.5 rounded-2xl pb-1.5 pt-2 text-center transition-colors hover:bg-track">
-      <span className="block h-8 w-8" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
+      <span className="block h-8 w-8 translate-x-[3px]" aria-hidden="true" dangerouslySetInnerHTML={{__html:pSvg}}/>
       <span className="text-[13px] font-bold tabular-nums leading-none text-muted">{ver||''}</span>
       <span className="text-[10px] leading-none text-dim" title="© PatiSoft 2026">©</span></button>
   </aside>
