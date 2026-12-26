@@ -703,6 +703,7 @@ html.embed[data-skin=patisoft] main{zoom:.82;max-width:1700px}
 /* spodek obsahu končí ve stejné výšce jako přilepený pravý panel (12 px od okraje) – panel na konci stránky neposkočí nahoru a poslední píseň je zarovnaná s ním */
 @media(min-width:761px){html.embed[data-skin=patisoft] main{padding-bottom:calc(14px / .82)!important}}
 html.embed[data-skin=patisoft] .mbox{zoom:.85}
+html.embed #back{display:none}   /* nový vzhled: Zpět je v záhlaví vedle názvu záložky */
 /* telefon: nezmenšovat (tlačítka by měla jen ~31 px), dotykové plochy aspoň 44 px */
 @media(max-width:760px){html.embed[data-skin=patisoft] main,html.embed[data-skin=patisoft] .mbox{zoom:1}
   .shead .tools .tb,.alpha button,.abc button{min-height:44px;min-width:44px}
@@ -3394,7 +3395,7 @@ if(EMBED){
   // okno „Neuložené změny“: rám už přepnul záložku – vrátit ji na tu skutečnou hned při otevření i po rozhodnutí
   {let was=false;new MutationObserver(()=>{const h=$('#unsavedModal').hidden;if(h!==!was){lastView=navOf();toParent({zpView:lastView})}was=!h}).observe($('#unsavedModal'),{attributes:true,attributeFilter:['hidden']})}
   // otevřená píseň → rám si zapíše krok do historie (gesto Zpět pak vrátí na seznam)
-  {let open=false;const rep=()=>{const o=!$('#songView').hidden&&st.tab==='books'&&!!song;if(o!==open){open=o;toParent({zpSong:o})}};new MutationObserver(rep).observe($('#songView'),{attributes:true,attributeFilter:['hidden']})}
+  {let open=false;const rep=()=>{const o=!$('#songView').hidden&&st.tab==='books'&&!!song;if(o!==open){open=o;toParent({zpSong:o,back:$('#back').textContent})}};new MutationObserver(rep).observe($('#songView'),{attributes:true,attributeFilter:['hidden']})}
   const onMsg=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
     if((d.zpGo||d.zpSearch||d.zpNew||d.zpLink)&&(!lists||!books||!started)){setTimeout(()=>onMsg(e),120);return}   // začátek ještě načítá písně
     if(d.zpGo){const b=$(`#nav [data-t=${d.zpGo}]`);if(b&&navOf()!==d.zpGo)b.click();else if(b&&d.zpGo!=='home'&&!$('#songView').hidden)b.click()}
