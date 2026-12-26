@@ -89,7 +89,7 @@ with Aplikace() as app:
     ok(47, 'odznak metronom zastaví', not f.locator('#metPill').is_visible())
 
     # nový vzhled: rychlé klikání na Verzi v Nastavení, gesto Zpět
-    pn = app.otevri('novy/#settings', nacti_data=False); pn.wait_for_timeout(900)
+    pn = app.otevri('novy/', nacti_data=False); pn.wait_for_timeout(700); pn.evaluate("location.hash='settings'"); pn.wait_for_timeout(500)
     pn.evaluate("""()=>{window._bad=0;const fr=document.querySelector('iframe');const loop=()=>{const m=fr.closest('main');const vis=!m.className.includes('invisible');
       const d=fr.contentDocument;if(vis&&!d.documentElement.classList.contains('peek'))window._bad++;requestAnimationFrame(loop)};loop()}""")
     b = pn.locator('aside [aria-label^="Verze"]').first

@@ -4,6 +4,7 @@ import {motion,AnimatePresence} from 'motion/react';
 import {Ico,EASE} from './ui.jsx';
 import {Logo,LogoDots} from './Logo.jsx';
 import Settings,{SINGLE} from './Settings.jsx';
+import mottoImg from './motto.png';   // motto psané rukou (podle předlohy od Patise), bílé na průhledném
 import Guitars from './Guitars.jsx';
 import pSvg from './p.svg?raw';
 import {attachSounds,play} from './uisound.js';
@@ -79,7 +80,7 @@ export default function App(){
   const frame=useRef(null),top=useRef(null),ready=useRef(false),childView=useRef(null),lastFrame=useRef('home');
   const [railOff,setRailOffState]=useState(()=>{try{return localStorage.getItem('zp-panel')==='skryty';}catch{return false;}});
   function setRailOff(v){setRailOffState(v);try{localStorage.setItem('zp-panel',v?'skryty':'');}catch{}}
-  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false),[peek,setPeek]=useState(false),[frameSrc]=useState(()=>{const v=location.hash.slice(1);return '../index.html?embed'+(v&&v!=='settings'&&v!=='home'?'&view='+encodeURIComponent(v):'');}),[up,setUp]=useState(false),[mainEl,setMain]=useState(null),[fmodal,setFmodal]=useState(false),peekT=useRef(0),lastBtn=useRef(null);
+  const [info,setInfo]=useState(null),[calOpen,setCalOpen]=useState(false),[focus,setFocus]=useState(false),[more,setMore]=useState(false),[peek,setPeek]=useState(false),[songBack,setSongBack]=useState(null),[frameSrc]=useState(()=>{const v=location.hash.slice(1);return '../index.html?embed'+(v&&v!=='settings'&&v!=='home'?'&view='+encodeURIComponent(v):'');}),[up,setUp]=useState(false),[mainEl,setMain]=useState(null),[fmodal,setFmodal]=useState(false),peekT=useRef(0),lastBtn=useRef(null);
   const send=msg=>{try{frame.current?.contentWindow?.postMessage(msg,location.origin);}catch{}};
   const hash=useHash(),cur=ALL.find(i=>i.v===hash)||ALL[0],view=cur.v,inFrame=view!=='settings';
   if(inFrame)lastFrame.current=view;
@@ -110,7 +111,7 @@ export default function App(){
       if(d.zpModal===true){clearTimeout(peekT.current);setFmodal(true);if(location.hash==='#settings'){setPeek(true);send({zpPeek:true});}try{frame.current?.contentWindow?.focus();}catch{}return;}
       if(d.zpModal===false){setFmodal(false);setPeek(false);clearTimeout(peekT.current);peekT.current=setTimeout(()=>send({zpPeek:false}),120);
         const b=lastBtn.current;lastBtn.current=null;if(b&&b.isConnected)setTimeout(()=>{try{b.focus({preventScroll:true});}catch{}},0);return;}
-      if(typeof d.zpSong==='boolean'){if(d.zpSong&&!history.state?.zpSong)history.pushState({zpSong:1},'',location.href);return;}
+      if(typeof d.zpSong==='boolean'){setSongBack(d.zpSong?(d.back||'← Zpět na seznam'):null);if(d.zpSong&&!history.state?.zpSong)history.pushState({zpSong:1},'',location.href);return;}
       if(typeof d.zpView==='string'){const v=d.zpView;childView.current=v;if(!ALL.some(i=>i.v===v)||location.hash==='#settings')return;if(v===location.hash.slice(1)||(!location.hash&&v==='home'))return;location.hash=v;}};
     addEventListener('message',f);return()=>removeEventListener('message',f);},[]);
   useEffect(()=>{setMore(false);if(!inFrame)return;// rámeček už ukazuje tuhle záložku (změnu poslal on) → neposílat zpět; porovnává se skutečná záložka, ne jednorázový příznak
@@ -175,7 +176,9 @@ export default function App(){
       <div className={`flex h-full flex-col overflow-hidden ${focus||peek?'':'lg:rounded-[26px] lg:rounded-br-none lg:border lg:border-line'}`}>
         {/* název záložky nahoře v rámu */}
         {!focus&&!peek&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
-          className="shrink-0 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}</motion.h1></AnimatePresence>}
+          className="flex shrink-0 items-baseline gap-4 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}
+          {view==='home'&&<span className="motto pointer-events-none flex flex-1 select-none justify-center"><img src={mottoImg} alt="Zahraj si písničky pro radost :)" className="h-[34px] w-auto"/></span>}
+          {songBack&&(view==='songs'||view==='books')&&<button type="button" onClick={()=>send({zpBack:1})} className="text-[13px] font-bold text-muted transition-colors hover:text-ink focus-visible:text-ink">{songBack}</button>}</motion.h1></AnimatePresence>}
         <iframe ref={frame} title="Patisův zpěvník" src={frameSrc} allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe min-h-0 flex-1"/></div></main>
     {!inFrame&&<main ref={setMain} onScroll={e=>setUp(e.currentTarget.scrollTop>400)} inert={fmodal} className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3">
       <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-2 lg:px-6"><motion.div initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.28,ease:EASE}}>

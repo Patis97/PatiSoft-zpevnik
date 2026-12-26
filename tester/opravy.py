@@ -101,7 +101,7 @@ with Aplikace() as app:
     ok(10, 'telefon: soustředění v 1 sloupci, čitelné písmo', str(cols) in ('1', 'auto') and fsz >= 14, f'sloupce {cols}, {fsz:.0f} px')
     pm.keyboard.press('Escape'); m.close()
     m = app.context.browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-    pm = m.new_page(); pm.goto(app.server.url + 'novy/#settings'); pm.wait_for_timeout(1200)
+    pm = m.new_page(); pm.goto(app.server.url + 'novy/'); pm.wait_for_timeout(900); pm.evaluate("location.hash='settings'"); pm.wait_for_timeout(600)
     sw = pm.evaluate("() => [document.documentElement.scrollWidth, innerWidth, Math.max(...[...document.querySelectorAll('main *')].map(e => e.getBoundingClientRect().right))]")
     ok(27, 'telefon: Nastavení nepřetéká', sw[2] <= sw[1] + 1, f'{sw}')
     pm.get_by_role('radio', name='Les').evaluate('e => e.click()'); pm.wait_for_timeout(300)
