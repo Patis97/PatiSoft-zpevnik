@@ -176,6 +176,7 @@ export default function App(){
         {/* název záložky nahoře v rámu */}
         {!focus&&!peek&&<AnimatePresence mode="wait" initial={false}><motion.h1 key={view} initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:6}} transition={{duration:.2,ease:EASE}}
           className="flex shrink-0 items-baseline gap-4 px-5 pb-1 pt-3 text-[17px] font-medium tracking-tight">{cur.label}
+          {view==='home'&&<span className="motto pointer-events-none flex-1 select-none text-center" aria-hidden="true">Písničky pro radost</span>}
           {songBack&&(view==='songs'||view==='books')&&<button type="button" onClick={()=>send({zpBack:1})} className="text-[13px] font-bold text-muted transition-colors hover:text-ink focus-visible:text-ink">{songBack}</button>}</motion.h1></AnimatePresence>}
         <iframe ref={frame} title="Patisův zpěvník" src={frameSrc} allow="fullscreen; autoplay; microphone; encrypted-media" allowFullScreen className="zframe min-h-0 flex-1"/></div></main>
     {!inFrame&&<main ref={setMain} onScroll={e=>setUp(e.currentTarget.scrollTop>400)} inert={fmodal} className="fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] top-[var(--frame-top)] overflow-y-auto lg:bottom-3 lg:left-[var(--frame-left)] transition-[left] duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:right-3">
