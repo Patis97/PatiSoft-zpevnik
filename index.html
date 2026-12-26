@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* Starý vzhled se už neukazuje: adresa zpěvníku vede rovnou na nový vzhled (novy/).
+   Výjimky: uvnitř nového vzhledu (?embed), příjem písničky z cizí stránky (#prijem), ?stary a automatické testy. */
+(function(){var q=location.search,inFrame=window.parent!==window;
+  if(inFrame&&/[?&]embed\b/.test(q)){document.documentElement.className+=' embed zp-wait';
+    /* dokud nepřijde vzhled a nenačtou se písničky, je stránka v rámu skrytá – jinak by problikl starý vzhled */
+    setTimeout(function(){document.documentElement.classList.remove('zp-wait')},5000);return}
+  if(!inFrame&&location.hash!=='#prijem'&&!/[?&]stary\b/.test(q)&&!navigator.webdriver)location.replace('novy/');})();
+</script>
+<style>html.zp-wait body{visibility:hidden!important}</style>
 <title>Patisův zpěvník – Písničky pro radost</title>
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="favicon.ico?v=5" sizes="any"><link rel="icon" href="icon-192.png?v=5"><link rel="icon" type="image/svg+xml" href="icon.svg?v=6">
@@ -3240,7 +3250,7 @@ addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
 const APP_VERSION='1.76',APP_DATE='26. 12. 2026';
 const CHANGES=[
- ['1.76','26. 12. 2026','Na Domů nový rámeček Naposledy přidané (5 písniček). Při úpravě písničky je Uložit i nahoře – dole se tlačítko přilepí, až když horní zmizí z obrazovky.'],
+ ['1.76','26. 12. 2026','Na Domů motto „Zahraj si písničky pro radost :)“ a rámeček Naposledy přidané (5 písniček; přejmenovaná písnička se za novou nepočítá). Uložit i nahoře v editoru – dole se přilepí, až když horní zmizí. Hlavička písně vždy stejně (název vlevo, interpret vpravo, nástroje pod nimi), Zpět na seznam v záhlaví, text písně až do spodku okna, písmena pro skok pod hledáním, křížek v oknech zůstává nahoře. Adresa zpěvníku vede rovnou na nový vzhled a při načítání už neproblikne starý.'],
  ['1.75','26. 12. 2026','Start a obnovení stránky vždy na Domů bez přeskoku a pípnutí, šipka Nahoru vedle pravého panelu, menší P v panelu, motto a PatiSoft se v úvodu objevují spolu s linkou.'],
  ['1.74','26. 12. 2026','Tlačítko Nahoru po posunutí dolů, pravý panel na konci stránky neposkočí, menší P v panelu a obnovení stránky v novém vzhledu zůstane na záložce bez přeskoku přes Domů.'],
  ['1.73','25. 12. 2026','Opravy po důkladném testu: dvě okna ani souběžné ukládání už nic nepřepíšou, rozepsaná píseň se nezahodí bez dotazu, české Bb a B se zobrazí správně, „Ano“ už není akord, Hm7/5- a C6/9 se transponují, koš vrátí píseň i do zpěvníků, dvojklik nic nesmaže, poškozená záloha nic nezmění, soustředění na telefonu s vlastním pruhem a „…“, plovoucí ▶ u písně na telefonu, interpreti se sjednotí i při ukládání, okna v novém vzhledu drží fokus a gesto Zpět vrátí na seznam, ukazatel běžícího metronomu, lepší kontrast a větší tlačítka na telefonu.'],
@@ -3395,9 +3405,10 @@ let started=false;   // rám nesmí přepnout záložku, dokud start nedoběhne 
   if(st.all||!lists.length)await activateAll();else await activate(st.list&&listById(st.list)?st.list:lists[0].id);
   const t=location.hash==='#prijem'?'books':'home';if(VIEW0){setTab(VIEW0==='songs'||VIEW0==='books'?'books':VIEW0);$(`#nav [data-t="${VIEW0}"]`).click()}else setTab(t);   // setTab vždy – nav klik na tutéž záložku by schované části neukázal
   if(t==='books'&&st.cur&&st.curOpen){const [bid,...f]=st.cur.split('|');openSong(bid,f.join('|'))}
-  started=true;navMark();
-})().catch(()=>{started=true});
+  started=true;navMark();try{reveal()}catch(e){}
+})().catch(()=>{started=true;try{reveal()}catch(e){}});
 // ---- běh uvnitř nového rozhraní PatiSoft: přepínání záložek a vzhled řídí rám ----
+let lookOk=false;const reveal=()=>{if(lookOk&&started)document.documentElement.classList.remove('zp-wait')};   // rám se ukáže až s hotovým vzhledem i písničkami
 const EMBED=window.parent!==window&&new URLSearchParams(location.search).has('embed');
 if(EMBED){
   document.documentElement.classList.add('embed');
@@ -3429,7 +3440,7 @@ if(EMBED){
     if(d.zpNew)guard(()=>{if(navOf()!=='songs')$('#nav [data-t=songs]').click();setTimeout(()=>$('#newSong').click(),80)});
     if(d.zpLook){const L=d.zpLook,r=document.documentElement;st.skin=L.skin;st.theme=L.theme;save();applySkin();applyTheme();
       if(L.color)r.dataset.color=L.color;else delete r.dataset.color;
-      for(const k of['c1','c2','c3','c4','c5','a1','a2','on-a'])if(L.vars&&L.vars[k])r.style.setProperty('--'+k,L.vars[k]);else r.style.removeProperty('--'+k)}
+      for(const k of['c1','c2','c3','c4','c5','a1','a2','on-a'])if(L.vars&&L.vars[k])r.style.setProperty('--'+k,L.vars[k]);else r.style.removeProperty('--'+k);lookOk=true;reveal()}
     if(typeof d.zpPeek==='boolean'){if(d.zpPeek||!$$('.modal').some(m=>!m.hidden))document.documentElement.classList.toggle('peek',d.zpPeek)}   // opožděné „schovej“ nesmí schovat nově otevřené okno
     if(d.zpFocusModal){const m=$$('.modal').find(x=>!x.hidden);const f=m&&m.querySelector('[data-close],button,[href],input,select,textarea');f&&f.focus({preventScroll:true})}
     if(d.zpBack){if(!$('#songView').hidden&&st.tab==='books')$('#back').click();else if(!$('#focus').hidden)closeFocus()}

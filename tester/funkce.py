@@ -335,7 +335,7 @@ def t_jentext(t):
 @test(50, 51)
 def t_posun(t):
     t.prvni_pisen(); t.f.locator('#delay').select_option(index=0); t.klik('#play'); t.page.wait_for_timeout(1500)
-    y = t.f.evaluate('() => scrollY'); t.klik('#play'); ma(y > 0, 'automatický posun stránku neposunul')
+    y = t.f.evaluate('() => scrollY + document.querySelector("#out").scrollTop'); t.klik('#play'); ma(y > 0, 'automatický posun stránku neposunul')   # posouvá se stránka, nebo text písně uvnitř
     opt = [o.inner_text() for o in t.f.locator('#delay option').all()]; vl = [o for o in opt if 'Vlastní' in o]
     ma(vl, f'v nabídce „Začít za“ chybí Vlastní… ({opt})'); t.f.locator('#delay').select_option(label=vl[0]); t.page.wait_for_timeout(300)
     ma(t.f.locator('#delayModal').is_visible(), 'okno vlastního zpoždění se neotevřelo'); t.page.keyboard.press('Escape')
@@ -409,7 +409,7 @@ def t_focus(t):
         t.klik('#fPlay')
     t.klik('#fClose'); ma(not t.f.locator('#focus').is_visible(), 'Zavřít soustředění nefunguje')
     t.page.keyboard.press('f'); t.page.wait_for_timeout(300); ma(t.f.locator('#focus').is_visible(), 'klávesa F soustředění neotevře'); t.page.keyboard.press('Escape')
-    p2 = t.app.otevri('novy/#songs', nacti_data=False); f2 = ramec(p2); p2.wait_for_timeout(600)
+    p2 = t.app.otevri('novy/', nacti_data=False); p2.wait_for_timeout(600); p2.evaluate("location.hash='songs'"); f2 = ramec(p2); p2.wait_for_timeout(600)   # po spuštění je vždy Domů
     f2.locator('#songs button[data-k]').first.click(); p2.wait_for_timeout(400); f2.locator('#focusBtn').click(); p2.wait_for_timeout(600)
     op = p2.locator('header').evaluate('e => { let o = 1; for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o }')   # výsledná průhlednost i s rodiči; p2.keyboard.press('Escape'); p2.close()
     ma(float(op) < .1, 'nový vzhled: soustředění neskryje záhlaví'); return 'soustředění, ovládání, hodiny, F/Esc, nový vzhled skryje rozhraní'
