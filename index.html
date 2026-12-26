@@ -229,7 +229,7 @@ button.tile:hover::after{opacity:1;transform:translateX(3px);color:var(--red)}
 .afchip span::before{content:'Interpret: ';font-weight:500;color:var(--mut)}
 #sArtist:not(:empty){cursor:pointer;width:fit-content;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s,color .2s}#sArtist:not(:empty):hover,#sArtist:focus-visible{color:var(--red);text-decoration-color:currentColor}#sArtist:not(:empty)::after{content:' →';font-size:.85em;opacity:.6}
 #bkName.reset{cursor:pointer}#bkName.reset:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.alpha{display:flex;flex-wrap:wrap;gap:4px}
+.alpha{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.alpha:empty{display:none}.bhead .msg:empty{display:none}
 .alpha button{min-width:32px;height:32px;border:0;border-radius:8px;background:none;font:600 14px Nunito,sans-serif;cursor:pointer;color:var(--mut)}
 .alpha button:hover{background:var(--soft);color:var(--ink)}
 
@@ -850,6 +850,7 @@ html[data-skin=patisoft] :is(.keys div.hl,.keys div.hl b,.spdh output,#fPlay[ari
           <button class="afchip" id="afChip" hidden title="Zrušit filtr a ukázat všechny"><span></span> ✕</button>
           <div class="seg" id="sort"><button data-v="artist">Podle interpreta</button><button data-v="title">A–Z</button><button data-v="top">Nejhranější</button></div>
         </div>
+        <div class="alpha np" id="alpha"></div>   <!-- písmena hned pod hledáním, uvnitř rámečku -->
         <div id="cfg" hidden>
           <div class="cfg">
             <div><label class="lbl" for="cfName">Název zpěvníku</label><input class="in" id="cfName" style="width:100%"></div>
@@ -871,7 +872,7 @@ html[data-skin=patisoft] :is(.keys div.hl,.keys div.hl b,.spdh output,#fPlay[ari
       </div>
       <div class="card" id="perm" hidden style="margin-top:14px"><p style="margin:0 0 10px">Tenhle zpěvník je ve složce <b id="permName"></b>. Prohlížeč potřebuje znovu povolit přístup.</p><button class="pri" id="permBtn">Povolit přístup ke složce</button></div>
       <div class="lview">
-        <div><div class="alpha np" id="alpha"></div><div class="songs" id="songs"></div></div>
+        <div><div class="songs" id="songs"></div></div>
         <aside class="card np quick">
           <h2>Nejhranější interpreti</h2><div class="arts" id="topArtists"></div>
           <h2 style="margin-top:18px">Nejhranější v tomto zpěvníku</h2><ol class="toplist" id="bookTop"></ol>
