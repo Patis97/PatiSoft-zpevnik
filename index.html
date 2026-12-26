@@ -681,6 +681,8 @@ body.newsong :is(.shead .tools,.mtr,.auto,#fabPlay,#snavTop){display:none!import
 /* okno otevřené z Nastavení nového vzhledu: vidět je jen okno, ne stránka zpěvníku */
 html.peek,html.peek body{background:transparent!important}html.peek body>*:not(.modal){visibility:hidden!important}html.peek .modal{background:rgba(0,0,0,.35)}
 html{font-variant-emoji:text}
+.esavetop{gap:8px;margin-bottom:2px}.esavetop .pri,.esavetop .sec{min-height:40px}
+body.etopvis .esave{position:static;border-top-color:transparent}   /* horní Uložit je vidět → spodní se nemusí lepit */
 .esave{position:sticky;bottom:0;z-index:2;background:var(--card);padding:8px 0;margin-bottom:-8px;border-top:1px solid var(--line)}
 .c.unk{text-decoration:underline dotted;text-underline-offset:3px;opacity:.8}
 /* ===== vnořeno v novém rozhraní PatiSoft (novy/) ===== */
@@ -794,7 +796,8 @@ html[data-skin=patisoft] :is(.keys div.hl,.keys div.hl b,.spdh output,#fPlay[ari
     </div>
     <div class="hgrid">
       <div class="card"><h2>Nejhranější</h2><ol class="toplist" id="topList"></ol></div>
-      <div class="card"><h2>Písnička dne</h2><div id="daily"></div><h2>Naposledy hrané</h2><ol class="toplist" id="recent"></ol></div>
+      <div class="hcol"><div class="card"><h2>Písnička dne</h2><div id="daily"></div><h2>Naposledy hrané</h2><ol class="toplist" id="recent"></ol></div>
+        <div class="card"><h2>Naposledy přidané</h2><ol class="toplist" id="homeNew"></ol></div></div>
       <div class="hcol">
         <div class="card wcard"><div class="chead"><h2>Počasí <small class="mut" id="wCity"></small></h2><button class="linkbtn" id="wChange">Změnit</button></div><div id="wBody"></div>
           <form class="wform" id="wForm" hidden><input class="in" id="wInput" placeholder="Město, např. Brno" aria-label="Město"><button class="sec">Uložit</button><button class="sec" type="button" id="wGeo">Moje poloha</button></form></div>
@@ -907,6 +910,7 @@ html[data-skin=patisoft] :is(.keys div.hl,.keys div.hl b,.spdh output,#fPlay[ari
             </div>
           </div>
           <div class="edit np" id="editBox" hidden>
+            <div class="row esavetop"><button class="pri" id="eSaveTop">Uložit</button><button class="sec" id="eCancelTop">Zrušit</button></div>
             <div class="row"><input class="in" id="eTitle" placeholder="Název písničky" aria-label="Název"><input class="in" id="eArtist" placeholder="Interpret" aria-label="Interpret"></div>
             <input class="in" id="eYt" placeholder="Odkaz na YouTube (nepovinné) – přehraje se vpravo nad metronomem" aria-label="Odkaz na YouTube" inputmode="url">
             <div class="emode"><div class="seg" id="eMode"><button data-v="click">Akordy klikáním</button><button data-v="text">Text</button></div>
@@ -1722,6 +1726,9 @@ function renderHome(){
   $('#topList').innerHTML=top.length?top.map(([k,v],i)=>songBtn(k,v,i+1,v.n+'×',Math.round(v.n/mx*100))).join(''):'<li class="empty">Zatím nic – otevři pár písniček a tady uvidíš, co hraješ nejčastěji.</li>';
   const rec=ent.slice().sort((a,b)=>b[1].last-a[1].last).slice(0,5);
   $('#recent').innerHTML=rec.length?rec.map(([k,v],i)=>songBtn(k,v,'·',ago(v.last))).join(''):'<li class="empty">Zatím nic.</li>';
+  // naposledy přidané písničky (nejvýš 5) – podle data přidání do Skladeb
+  {const addedAt=x=>(((x.b||{}).added||{})[x.n])||0;const nw=all.filter(addedAt).sort((a,b)=>addedAt(b)-addedAt(a)).slice(0,5);
+   $('#homeNew').innerHTML=nw.length?nw.map(x=>songBtn(x.b.id+'|'+x.n,x,'+',new Date(addedAt(x)).toLocaleDateString('cs-CZ'))).join(''):'<li class="empty">Zatím nic – nově přidané písničky uvidíš tady.</li>'}
   if(all.length){
     // picked once a day and kept, so it stays the same until midnight even after restarting the app
     const d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),prev=load('kapo-daily',{});
@@ -2256,6 +2263,9 @@ function sugg(ch,k){
 $('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.c=+b.dataset.c;update()}});
 for(const [m,t] of [['mtDn','tDn'],['mtUp','tUp'],['mcDn','cDn'],['mcUp','cUp']])$('#'+m).onclick=()=>$('#'+t).click();
 // telefon: plovoucí ▶/⏸︎ (tlačítko Auto posun je pod textem a během posunu by nebylo vidět)
+// Uložit i nahoře: nahoře v editoru je horní tlačítko, po posunutí dolů se přilepí spodní lišta (vždy je vidět jen jedno)
+$('#eSaveTop').onclick=()=>$('#eSave').click();$('#eCancelTop').onclick=()=>$('#eCancel').click();
+new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle('etopvis',e.isIntersecting)}).observe($('.esavetop'));
 $('#fabPlay').onclick=()=>$('#play').click();
 new MutationObserver(()=>{const on=$('#play').getAttribute('aria-pressed')==='true';$('#fabPlay').innerHTML=on?'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>';$('#fabPlay').setAttribute('aria-label',on?'Zastavit posun':'Auto posun')}).observe($('#play'),{attributes:true,attributeFilter:['aria-pressed']});
 $('#tUp').onclick=()=>{st.t=st.t>=11?0:st.t+1;update()};   // 12 půltónů = zase původní tónina
@@ -3207,8 +3217,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.75',APP_DATE='26. 12. 2026';
+const APP_VERSION='1.76',APP_DATE='26. 12. 2026';
 const CHANGES=[
+ ['1.76','26. 12. 2026','Na Domů nový rámeček Naposledy přidané (5 písniček). Při úpravě písničky je Uložit i nahoře – dole se tlačítko přilepí, až když horní zmizí z obrazovky.'],
  ['1.75','26. 12. 2026','Start a obnovení stránky vždy na Domů bez přeskoku a pípnutí, šipka Nahoru vedle pravého panelu, menší P v panelu, motto a PatiSoft se v úvodu objevují spolu s linkou.'],
  ['1.74','26. 12. 2026','Tlačítko Nahoru po posunutí dolů, pravý panel na konci stránky neposkočí, menší P v panelu a obnovení stránky v novém vzhledu zůstane na záložce bez přeskoku přes Domů.'],
  ['1.73','25. 12. 2026','Opravy po důkladném testu: dvě okna ani souběžné ukládání už nic nepřepíšou, rozepsaná píseň se nezahodí bez dotazu, české Bb a B se zobrazí správně, „Ano“ už není akord, Hm7/5- a C6/9 se transponují, koš vrátí píseň i do zpěvníků, dvojklik nic nesmaže, poškozená záloha nic nezmění, soustředění na telefonu s vlastním pruhem a „…“, plovoucí ▶ u písně na telefonu, interpreti se sjednotí i při ukládání, okna v novém vzhledu drží fokus a gesto Zpět vrátí na seznam, ukazatel běžícího metronomu, lepší kontrast a větší tlačítka na telefonu.'],
