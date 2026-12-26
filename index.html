@@ -404,6 +404,8 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0
 .modal{position:fixed;inset:0;z-index:60;background:#1a100880;display:grid;place-items:center;padding:16px}
 .mbox{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(720px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 60px -20px #000a}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+/* záhlaví okna (nadpis a ✕) zůstává nahoře i při posouvání dlouhého obsahu */
+.mbox>.mhead{position:sticky;top:-20px;z-index:3;background:var(--card);margin:-20px -20px 14px;padding:20px 20px 10px;border-radius:18px 18px 0 0}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font:700 18px Nunito,sans-serif;cursor:pointer;flex:none}
 .x:hover{background:var(--soft)}
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
