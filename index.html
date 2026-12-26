@@ -1849,6 +1849,8 @@ async function refreshBook(){
     try{const names=await listNames(b);b.songs=names;b.added=b.added||{};
       for(const n of names)if(!b.added[n])b.added[n]=Date.now();
       for(const k of Object.keys(b.added))if(!names.includes(k))delete b.added[k];
+      // oprava starších přejmenování: píseň otevřená dřív, než byla „přidaná“, existovala už předtím → datum přidání nejpozději z toho otevření
+      for(const n of names){const v=stats.songs[b.id+'|'+n];if(v&&v.last&&v.last<b.added[n])b.added[n]=v.last}
       if(b.kind==='folder')await readData(b);
       if(!b.numFixed){const n=await fixNumbers(b);if(n)msg(`Z ${n} názvů písniček jsem odstranil čísla ze zpěvníku (např. „152. “).`)}
       if(b.artFixed!==ART_FIX){const n=await fixArtists(b);if(n)msg(`Sjednotil jsem interprety u ${n} ${plural(n,'písničky','písniček','písniček')} (nejdřív jméno, pak příjmení – např. „Daniel Landa“).`)}
@@ -2335,7 +2337,10 @@ async function doSave(){
     // jen jiná velká/malá písmena ve složce: na Windows a macOS je to tentýž soubor – nemazat ho
     const stejny=b.kind==='folder'&&song.file&&song.file.toLowerCase()===fn.toLowerCase();
     if(song.file&&song.file!==fn){if(!stejny)try{await delSong(b,song.file)}catch(e){}
-      const ok=song.bid+'|'+song.file,nk=song.bid+'|'+fn;if(stats.songs[ok]){stats.songs[nk]=stats.songs[ok];delete stats.songs[ok];saveStats()}renameKey(ok,nk)}
+      const ok=song.bid+'|'+song.file,nk=song.bid+'|'+fn;if(stats.songs[ok]){stats.songs[nk]=stats.songs[ok];delete stats.songs[ok];saveStats()}renameKey(ok,nk)
+      // přejmenování (jiný název / interpret) není nová písnička – ponechat původní datum přidání
+      if(b.added&&b.added[song.file]){b.added[fn]=b.added[song.file];delete b.added[song.file];saveBooks()}
+      {const all=load('kapo-songs',{});if(all[ok]){all[nk]=all[ok];delete all[ok];store('kapo-songs',all)}}}
     if(!song.file&&curList)addToList(curList,b.id+'|'+fn);
     song.bid=b.id;Object.assign(song,s,{file:fn});st.cur=song.bid+'|'+fn;save();
     await refreshBook();endEdit();ytShow(song.yt);smsg('Uloženo.');toast('Uloženo.');
