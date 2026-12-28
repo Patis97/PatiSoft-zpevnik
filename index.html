@@ -3248,8 +3248,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.76',APP_DATE='26. 12. 2026';
+const APP_VERSION='1.77',APP_DATE='28. 12. 2026';
 const CHANGES=[
+ ['1.77','28. 12. 2026','Motto na Domů už neroztahuje záhlaví. Rozvržení všech záložek je o kousek výš: mezera pod lištou záložek je stejná jako nad ní a levý panel začíná ve stejné výšce jako rám.'],
  ['1.76','26. 12. 2026','Na Domů motto „Zahraj si písničky pro radost :)“ a rámeček Naposledy přidané (5 písniček; přejmenovaná písnička se za novou nepočítá). Uložit i nahoře v editoru – dole se přilepí, až když horní zmizí. Hlavička písně vždy stejně (název vlevo, interpret vpravo, nástroje pod nimi), Zpět na seznam v záhlaví, text písně až do spodku okna, písmena pro skok pod hledáním, křížek v oknech zůstává nahoře. Adresa zpěvníku vede rovnou na nový vzhled a při načítání už neproblikne starý.'],
  ['1.75','26. 12. 2026','Start a obnovení stránky vždy na Domů bez přeskoku a pípnutí, šipka Nahoru vedle pravého panelu, menší P v panelu, motto a PatiSoft se v úvodu objevují spolu s linkou.'],
  ['1.74','26. 12. 2026','Tlačítko Nahoru po posunutí dolů, pravý panel na konci stránky neposkočí, menší P v panelu a obnovení stránky v novém vzhledu zůstane na záložce bez přeskoku přes Domů.'],
