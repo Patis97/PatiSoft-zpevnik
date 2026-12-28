@@ -96,7 +96,7 @@ export default function App(){
   useEffect(()=>{setLook({});},[]);
 
   // Obsah začíná pod záhlavím a řádkem s nadpisem: jejich výška se měří, takže nic nepřekrývá.
-  useLayoutEffect(()=>{const el=top.current;const f=()=>{const r=el.getBoundingClientRect(),d=document.documentElement.style;d.setProperty('--frame-top',Math.round(r.bottom+10)+'px');const hb=el.querySelector('header')?.getBoundingClientRect().bottom||r.bottom;d.setProperty('--rail-top',Math.round(hb+8)+'px');};
+  useLayoutEffect(()=>{const el=top.current;const f=()=>{const r=el.getBoundingClientRect(),d=document.documentElement.style;/* mezera mezi lištou záložek a rámem (i levým panelem) stejná jako nad lištou */const tb=el.querySelector('header nav')?.getBoundingClientRect();if(tb&&tb.width>0&&tb.top>0){const t=Math.round(tb.bottom+tb.top);d.setProperty('--frame-top',t+'px');d.setProperty('--rail-top',t+'px');}else{d.setProperty('--frame-top',Math.round(r.bottom+10)+'px');const hb=el.querySelector('header')?.getBoundingClientRect().bottom||r.bottom;d.setProperty('--rail-top',Math.round(hb+8)+'px');}};
     f();const ro=new ResizeObserver(f);ro.observe(el);return()=>ro.disconnect();},[]);
 
   // Zprávy z rámu: přepnutí záložky, režim soustředění, počty písní a verze.
