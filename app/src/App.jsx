@@ -15,7 +15,17 @@ const SET={label:'Nastavení',icon:'gear',v:'settings'},ALL=[...TABS,SET];
 const GONE=' pointer-events-none opacity-0';
 const LOOK_KEY='zp-look',readLook=()=>{let L={};try{L=JSON.parse(localStorage.getItem(LOOK_KEY)||'{}');}catch{}return {theme:L.theme||'dark',color:L.color||'teal',skin:L.skin||'patisoft',guitars:L.guitars||'on'};};
 // po obnovení (i otevření) stránky vždy začít na Domů – bez přeskakování mezi záložkami
+// okno zpěvníku má jméno – tlačítko „Do zpěvníku“ (window.open(…,'patisuv-zpevnik')) pak použije tuhle otevřenou kartu, ne novou
+try{window.name='patisuv-zpevnik';}catch{}
+// příjem písničky z cizí stránky: #prijem → stránka, která písničku poslala (opener), dostane „kapo-ready“ a pošle ji; předá se rámu
+const prijem={song:null,deliver:null};
+function startPrijem(){const o=window.opener;if(!o)return;let got=false,n=0;
+  const f=e=>{const d=e.data;if(got||!d||d.type!=='kapo-song'||typeof d.html!=='string')return;got=true;removeEventListener('message',f);prijem.song=d;prijem.deliver?.();};
+  addEventListener('message',f);const t=setInterval(()=>{try{o.postMessage('kapo-ready','*');}catch{}if(got||++n>40)clearInterval(t);},300);}
+const wasPrijem=location.hash==='#prijem';
+addEventListener('hashchange',()=>{if(location.hash==='#prijem'){history.replaceState(null,'',location.pathname+'#songs');startPrijem();}});   // už otevřená karta: jen změna adresy, bez načtení znovu
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+if(wasPrijem)startPrijem();
 const useHash=()=>{const [h,setH]=useState(location.hash.slice(1));useEffect(()=>{const f=()=>setH(location.hash.slice(1));addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f);},[]);return h;};
 
 // Záložky s „pilulkou“: přední hrana vyrazí první a rychleji, zadní ji dotáhne – při přesunu se pilulka natáhne.
@@ -101,7 +111,7 @@ export default function App(){
 
   // Zprávy z rámu: přepnutí záložky, režim soustředění, počty písní a verze.
   useEffect(()=>{const f=e=>{if(e.origin!==location.origin||!e.data)return;const d=e.data;
-      if(d.zpReady){ready.current=true;pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else childView.current='home';/* start vždy na Domů – žádný přeskok na poslední záložku (a žádné pípnutí) */try{attachSounds(frame.current.contentDocument);}catch{}return;}
+      if(d.zpReady){ready.current=true;prijem.deliver=()=>{if(prijem.song){const x=prijem.song;prijem.song=null;location.hash='songs';send({zpPrijem:x});}};prijem.deliver();pushLook(readLook());send({zpTop:4});const v=location.hash.slice(1);if(v&&v!=='settings')send({zpGo:v});else childView.current='home';/* start vždy na Domů – žádný přeskok na poslední záložku (a žádné pípnutí) */try{attachSounds(frame.current.contentDocument);}catch{}return;}
       if(d.zpInfo){setInfo(d.zpInfo);return;}
       if(typeof d.zpFocus==='boolean'){setFocus(d.zpFocus);return;}
       if(typeof d.zpCal==='boolean'){setCalOpen(d.zpCal);return;}
