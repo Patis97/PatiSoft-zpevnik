@@ -20,8 +20,20 @@ try{window.name='patisuv-zpevnik';}catch{}
 // příjem písničky z cizí stránky: #prijem → stránka, která písničku poslala (opener), dostane „kapo-ready“ a pošle ji; předá se rámu
 const prijem={song:null,deliver:null};
 function startPrijem(){const o=window.opener;if(!o)return;let got=false,n=0;
-  const f=e=>{const d=e.data;if(got||!d||d.type!=='kapo-song'||typeof d.html!=='string')return;got=true;removeEventListener('message',f);prijem.song=d;prijem.deliver?.();};
+  const f=e=>{const d=e.data;if(got||!d||d.type!=='kapo-song'||typeof d.html!=='string')return;got=true;removeEventListener('message',f);handOff(d);};
   addEventListener('message',f);const t=setInterval(()=>{try{o.postMessage('kapo-ready','*');}catch{}if(got||++n>40)clearInterval(t);},300);}
+// Prohlížeč nedovolí cizí stránce najít už otevřenou kartu zpěvníku podle jména, tlačítko proto otevře novou kartu.
+// Ta se kanálem BroadcastChannel zeptá, jestli už zpěvník běží jinde: když ano, pošle písničku tam a sama se zavře.
+const bc=(()=>{try{return new BroadcastChannel('patisuv-zpevnik');}catch{return null;}})();
+let pong=false;const baseTitle=document.title;
+bc&&bc.addEventListener('message',e=>{const m=e.data||{};
+  if(m.t==='ping')bc.postMessage({t:'pong'});
+  else if(m.t==='pong')pong=true;
+  else if(m.t==='song'&&m.d){prijem.song=m.d;prijem.deliver?.();document.title='● Nová písnička – '+baseTitle;try{window.focus();}catch{}
+    const back=()=>{if(!document.hidden){document.title=baseTitle;document.removeEventListener('visibilitychange',back);}};document.addEventListener('visibilitychange',back);back();}});
+function handOff(d){if(!bc){prijem.song=d;prijem.deliver?.();return;}pong=false;bc.postMessage({t:'ping'});
+  setTimeout(()=>{if(pong){bc.postMessage({t:'song',d});document.body.innerHTML='<p style="font:600 18px system-ui;color:#ccc;padding:40px">Písnička je v už otevřeném zpěvníku – přepni se na jeho kartu.</p>';setTimeout(()=>{try{window.close();}catch{}},150);}
+    else{prijem.song=d;prijem.deliver?.();}},350);}
 const wasPrijem=location.hash==='#prijem';
 addEventListener('hashchange',()=>{if(location.hash==='#prijem'){history.replaceState(null,'',location.pathname+'#songs');startPrijem();}});   // už otevřená karta: jen změna adresy, bez načtení znovu
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
