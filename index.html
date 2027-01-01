@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
 /* Starý vzhled se už neukazuje: adresa zpěvníku vede rovnou na nový vzhled (novy/).
-   Výjimky: uvnitř nového vzhledu (?embed), příjem písničky z cizí stránky (#prijem), ?stary a automatické testy. */
+   Výjimky: uvnitř nového vzhledu (?embed), ?stary a automatické testy. */
 (function(){var q=location.search,inFrame=window.parent!==window;
   if(inFrame&&/[?&]embed\b/.test(q)){document.documentElement.className+=' embed zp-wait';
     /* dokud nepřijde vzhled a nenačtou se písničky, je stránka v rámu skrytá – jinak by problikl starý vzhled */
     setTimeout(function(){document.documentElement.classList.remove('zp-wait')},5000);return}
-  if(!inFrame&&location.hash!=='#prijem'&&!/[?&]stary\b/.test(q)&&!navigator.webdriver)location.replace('novy/');})();
+  /* i příjem písničky z tlačítka v prohlížeči jde do nového vzhledu (okno, které písničku poslalo, zůstává „opener“) */
+  var pr=location.hash==='#prijem';if(!inFrame&&!/[?&]stary\b/.test(q)&&(pr||!navigator.webdriver))location.replace('novy/'+(pr?'#prijem':''));})();
 </script>
 <style>html.zp-wait body{visibility:hidden!important}</style>
 <title>Patisův zpěvník – Písničky pro radost</title>
@@ -2485,7 +2486,8 @@ $('#cEdit').addEventListener('click',e=>{
 for(const id of['pQual','pUsed'])$('#'+id).addEventListener('click',e=>{if(eMode!=='text'||pErase||!e.target.closest('button'))return;const t=$('#eBody'),s=t.selectionStart??t.value.length,v='['+curChord()+']';t.setRangeText(v,s,t.selectionEnd??s,'end');t.focus();update();renderPalette()});
 
 // ---------- add song from the web: link, pasted text or bookmarklet ----------
-const APPURL=location.href.split('#')[0];
+// adresa nového vzhledu (tlačítko „Do zpěvníku“ otevírá / používá už otevřený zpěvník)
+const APPURL=location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'').replace(/novy\/?$/,'')+'novy/';
 const CH_RE=/^[A-H](#|b|is|es)?(mi|m|maj|min|dim|sus|add|aug|\d|\+|°)*(\/[A-H](#|b)?)?$/;
 function extractSong(html,url){
   const doc=new DOMParser().parseFromString(html,'text/html');
@@ -2623,9 +2625,15 @@ $('#lSave').onclick=async()=>{
   }catch(err){$('#lMsg').textContent='Uložení selhalo: '+err.message}
 };
 // receive a page from the bookmarklet
+// písnička z tlačítka „Do zpěvníku“: nový vzhled ji převezme od cizí stránky a pošle sem (zpPrijem)
+function receiveSong(d){
+    const s=extractSong(d.html,String(d.url||''));
+    const go=()=>{setTab('books');openLink('url');if(s)preview(s,(()=>{try{return new URL(d.url).hostname.replace(/^www\./,'')}catch(e){return''}})());else{lShow('paste');$('#lMsg').textContent='Na téhle stránce jsem text s akordy nenašel. Zkus ho označit, zkopírovat a vložit sem.'}};
+    let tries=0;const tryGo=()=>{if((book&&started)||++tries>40)go();else setTimeout(tryGo,200)};tryGo();
+}
 if(location.hash==='#prijem'&&window.opener){
   let got=false;
-  addEventListener('message',e=>{const d=e.data;if(got||!d||d.type!=='kapo-song'||typeof d.html!=='string')return;got=true;history.replaceState(null,'',APPURL);
+  addEventListener('message',e=>{const d=e.data;if(got||!d||d.type!=='kapo-song'||typeof d.html!=='string')return;got=true;history.replaceState(null,'',location.href.split('#')[0]);
     const s=extractSong(d.html,String(d.url||''));
     const go=()=>{setTab('books');openLink('url');if(s)preview(s,(()=>{try{return new URL(d.url).hostname.replace(/^www\./,'')}catch(e){return''}})());else{lShow('paste');$('#lMsg').textContent='Na téhle stránce jsem text s akordy nenašel. Zkus ho označit, zkopírovat a vložit sem.'}};
     let tries=0;const tryGo=()=>{if(book||++tries>40)go();else setTimeout(tryGo,200)};tryGo();
@@ -3248,8 +3256,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#insta
 $('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 // ---------- version + changelog (bump APP_VERSION with every update) ----------
-const APP_VERSION='1.77',APP_DATE='28. 12. 2026';
+const APP_VERSION='1.78',APP_DATE='1. 1. 2027';
 const CHANGES=[
+ ['1.78','1. 1. 2027','Tlačítko „Do zpěvníku“ v prohlížeči: písnička se ukáže v už otevřeném zpěvníku (bez nové karty a bez načítání), jinak se otevře nový vzhled – starý vzhled se už neobjeví.'],
  ['1.77','28. 12. 2026','Motto na Domů už neroztahuje záhlaví. Rozvržení všech záložek je o kousek výš: mezera pod lištou záložek je stejná jako nad ní a levý panel začíná ve stejné výšce jako rám.'],
  ['1.76','26. 12. 2026','Na Domů motto „Zahraj si písničky pro radost :)“ a rámeček Naposledy přidané (5 písniček; přejmenovaná písnička se za novou nepočítá). Uložit i nahoře v editoru – dole se přilepí, až když horní zmizí. Hlavička písně vždy stejně (název vlevo, interpret vpravo, nástroje pod nimi), Zpět na seznam v záhlaví, text písně až do spodku okna, písmena pro skok pod hledáním, křížek v oknech zůstává nahoře. Adresa zpěvníku vede rovnou na nový vzhled a při načítání už neproblikne starý.'],
  ['1.75','26. 12. 2026','Start a obnovení stránky vždy na Domů bez přeskoku a pípnutí, šipka Nahoru vedle pravého panelu, menší P v panelu, motto a PatiSoft se v úvodu objevují spolu s linkou.'],
@@ -3444,6 +3453,7 @@ if(EMBED){
       for(const k of['c1','c2','c3','c4','c5','a1','a2','on-a'])if(L.vars&&L.vars[k])r.style.setProperty('--'+k,L.vars[k]);else r.style.removeProperty('--'+k);lookOk=true;reveal()}
     if(typeof d.zpPeek==='boolean'){if(d.zpPeek||!$$('.modal').some(m=>!m.hidden))document.documentElement.classList.toggle('peek',d.zpPeek)}   // opožděné „schovej“ nesmí schovat nově otevřené okno
     if(d.zpFocusModal){const m=$$('.modal').find(x=>!x.hidden);const f=m&&m.querySelector('[data-close],button,[href],input,select,textarea');f&&f.focus({preventScroll:true})}
+    if(d.zpPrijem&&d.zpPrijem.type==='kapo-song'&&typeof d.zpPrijem.html==='string')receiveSong(d.zpPrijem);
     if(d.zpBack){if(!$('#songView').hidden&&st.tab==='books')$('#back').click();else if(!$('#focus').hidden)closeFocus()}
     if(d.zpCloseModals)document.querySelectorAll('.modal:not([hidden])').forEach(m=>{if(m.id!=='ghModal'&&m.id!=='unsavedModal')closeModal(m)});
     if(typeof d.zpTop==='number')document.documentElement.style.setProperty('--embed-top',d.zpTop+'px');
